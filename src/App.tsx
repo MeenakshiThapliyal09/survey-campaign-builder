@@ -1,4 +1,5 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Lottie } from 'lottie-react'
 
 type EditorTab = 'content' | 'styling'
 type CornerRadius = { topLeft: number; topRight: number; bottomLeft: number; bottomRight: number }
@@ -1136,19 +1137,350 @@ function EditorWorkspace({
   )
 }
 
-function MobilePreview() {
+function useObjectUrl(file: File | null) {
+  const [url, setUrl] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!file) {
+      setUrl(null)
+      return
+    }
+
+    const objectUrl = URL.createObjectURL(file)
+    setUrl(objectUrl)
+    return () => URL.revokeObjectURL(objectUrl)
+  }, [file])
+
+  return url
+}
+
+function cssMargins(margins: Margins): CSSProperties {
+  return {
+    marginTop: margins.top,
+    marginBottom: margins.bottom,
+    marginLeft: margins.left,
+    marginRight: margins.right,
+  }
+}
+
+function cssAlignment(alignment: 'Left' | 'Center' | 'Right') {
+  return alignment.toLowerCase() as 'left' | 'center' | 'right'
+}
+
+function rgbaColor(color: string, opacity: number) {
+  const hex = color.replace('#', '')
+  if (hex.length !== 6) return color
+  const red = Number.parseInt(hex.slice(0, 2), 16)
+  const green = Number.parseInt(hex.slice(2, 4), 16)
+  const blue = Number.parseInt(hex.slice(4, 6), 16)
+  return `rgba(${red}, ${green}, ${blue}, ${Math.min(100, Math.max(0, opacity)) / 100})`
+}
+
+function MobilePreview({ questions, thankYouSettings, stylingSettings }: {
+  questions: QuestionData[]
+  thankYouSettings: ThankYouPageSettings
+  stylingSettings: StylingSettings
+}) {
+  const [questionIndex, setQuestionIndex] = useState(0)
+  const [showThankYouPage, setShowThankYouPage] = useState(false)
+  const [selectedOptions, setSelectedOptions] = useState<Record<number, number[]>>({})
+  const [comments, setComments] = useState<Record<number, string>>({})
+  const [displayReady, setDisplayReady] = useState(stylingSettings.appearance.displayDelay <= 0)
+  const [animationData, setAnimationData] = useState<Record<string, unknown> | null>(null)
+  const mediaUrl = useObjectUrl(thankYouSettings.mediaFile)
+  const customIconUrl = useObjectUrl(stylingSettings.crossButton.customIcon)
+  const currentQuestion = questions[questionIndex]
+  const isCheckboxLayout = stylingSettings.optionList.layout === 'Checkbox Style'
+  const mediaExtension = thankYouSettings.mediaFile?.name.split('.').pop()?.toLowerCase()
+
+  useEffect(() => {
+    if (questionIndex >= questions.length) {
+      setQuestionIndex(Math.max(0, questions.length - 1))
+      setShowThankYouPage(false)
+    }
+  }, [questionIndex, questions.length])
+
+  useEffect(() => {
+    const delay = stylingSettings.appearance.displayDelay
+    if (delay <= 0) {
+      setDisplayReady(true)
+      return
+    }
+
+    setDisplayReady(false)
+    const timer = window.setTimeout(() => setDisplayReady(true), delay * 1000)
+    return () => window.clearTimeout(timer)
+  }, [questionIndex, showThankYouPage, stylingSettings.appearance.displayDelay])
+
+  useEffect(() => {
+    let cancelled = false
+    setAnimationData(null)
+
+    if (thankYouSettings.mediaFile && mediaExtension === 'json') {
+      thankYouSettings.mediaFile.text()
+        .then((contents) => {
+          if (!cancelled) setAnimationData(JSON.parse(contents) as Record<string, unknown>)
+        })
+        .catch(() => {
+          if (!cancelled) setAnimationData(null)
+        })
+    }
+
+    return () => { cancelled = true }
+  }, [thankYouSettings.mediaFile, mediaExtension])
+
+  function toggleOption(optionId: number) {
+    if (!currentQuestion) return
+    setSelectedOptions((current) => {
+      const selected = current[currentQuestion.id] ?? []
+      const nextSelected = isCheckboxLayout
+        ? selected.includes(optionId) ? selected.filter((id) => id !== optionId) : [...selected, optionId]
+        : [optionId]
+      return { ...current, [currentQuestion.id]: nextSelected }
+    })
+  }
+
+  function advancePreview() {
+    if (!currentQuestion) return
+    if (questionIndex < questions.length - 1) {
+      setQuestionIndex((index) => index + 1)
+    } else if (thankYouSettings.enabled) {
+      setShowThankYouPage(true)
+    }
+  }
+
+  const appearance = stylingSettings.appearance
+  const titleStyle = stylingSettings.questionTitle
+  const subtitleStyle = stylingSettings.subtitle
+  const optionListStyle = stylingSettings.optionList
+  const ctaStyle = stylingSettings.ctaButton
+  const crossStyle = stylingSettings.crossButton
+  const thankYouButtonStyle = stylingSettings.thankYouButton
+  const surveyStyle: CSSProperties = {
+    backgroundColor: appearance.backgroundColor,
+    borderRadius: `${appearance.cornerRadius.topLeft}px ${appearance.cornerRadius.topRight}px ${appearance.cornerRadius.bottomRight}px ${appearance.cornerRadius.bottomLeft}px`,
+    minHeight: '100%',
+  }
+
+  function renderCrossButton() {
+    if (!crossStyle.enabled) return null
+    return (
+      <div className="flex justify-end" style={cssMargins(crossStyle.margins)}>
+        <span
+          className="flex shrink-0 items-center justify-center"
+          style={{ width: crossStyle.size, height: crossStyle.size, color: crossStyle.crossColor }}
+          aria-label="Close survey preview"
+        >
+          {customIconUrl ? (
+            <img src={customIconUrl} alt="" className="h-full w-full object-contain" />
+          ) : (
+            <svg viewBox="0 0 24 24" width={crossStyle.size} height={crossStyle.size} aria-hidden="true">
+              {crossStyle.style === 'Circle X' && (
+                <circle cx="12" cy="12" r="10" fill={crossStyle.fillColor} stroke={crossStyle.strokeColor} strokeWidth="1.5" />
+              )}
+              <path
+                d="M7 7l10 10M17 7L7 17"
+                fill="none"
+                stroke={crossStyle.crossColor}
+                strokeWidth={crossStyle.style === 'Rounded X' ? 2.5 : 2}
+                strokeLinecap={crossStyle.style === 'Rounded X' ? 'round' : 'square'}
+              />
+            </svg>
+          )}
+        </span>
+      </div>
+    )
+  }
+
+  function renderButton(style: ButtonStyling, text: string, onClick: () => void, id: string) {
+    const button: CSSProperties = {
+      width: style.fullWidth ? '100%' : style.width,
+      maxWidth: '100%',
+      height: style.height,
+      boxSizing: 'border-box',
+      border: `${style.borderWidth}px solid ${style.borderColor}`,
+      borderRadius: `${style.cornerRadius.topLeft}px ${style.cornerRadius.topRight}px ${style.cornerRadius.bottomRight}px ${style.cornerRadius.bottomLeft}px`,
+      backgroundColor: style.backgroundColor,
+      color: style.textColor,
+      fontFamily: style.fontFamily,
+      fontSize: style.fontSize,
+      fontStyle: style.fontStyle.toLowerCase() as 'normal' | 'italic',
+      ...cssMargins(style.margins),
+    }
+    const justify = style.alignment === 'Left' ? 'justify-start' : style.alignment === 'Right' ? 'justify-end' : 'justify-center'
+
+    return (
+      <div className={`flex ${justify}`}>
+        <button id={id} type="button" onClick={onClick} style={button} className="overflow-hidden px-3 font-medium">
+          {text.trim() || 'Continue'}
+        </button>
+      </div>
+    )
+  }
+
+  function renderThankYouPage() {
+    const thankYouTitle = stylingSettings.thankYouTitle
+    const thankYouSubtitle = stylingSettings.thankYouSubtitle
+    const imageStyle = stylingSettings.image
+    const imageMargins = cssMargins(imageStyle.margins)
+
+    return (
+      <>
+        {renderCrossButton()}
+        {thankYouSettings.mediaFile && mediaUrl && (
+          <div className="flex justify-center" style={imageMargins}>
+            {['png', 'jpg', 'jpeg', 'gif'].includes(mediaExtension ?? '') ? (
+              <img
+                src={mediaUrl}
+                alt="Thank you page media"
+                style={{ width: imageStyle.width, height: imageStyle.height, maxWidth: '100%', objectFit: 'contain' }}
+              />
+            ) : mediaExtension === 'json' && animationData ? (
+              <div style={{ width: imageStyle.width, height: imageStyle.height, maxWidth: '100%' }}>
+                <Lottie src={animationData} loop className="h-full w-full" />
+              </div>
+            ) : mediaExtension === 'lottie' ? (
+              <p className="text-center text-xs text-slate-500">Lottie preview requires a JSON animation file.</p>
+            ) : null}
+          </div>
+        )}
+        <h3
+          style={{ color: thankYouTitle.color, fontFamily: thankYouTitle.fontFamily, fontSize: thankYouTitle.fontSize, fontStyle: thankYouTitle.fontStyle.toLowerCase() as 'normal' | 'italic', textAlign: cssAlignment(thankYouTitle.alignment), ...cssMargins(thankYouTitle.margins) }}
+          className="font-semibold"
+        >
+          {thankYouSettings.title || 'Thank You'}
+        </h3>
+        <p
+          style={{ color: thankYouSubtitle.color, fontFamily: thankYouSubtitle.fontFamily, fontSize: thankYouSubtitle.fontSize, fontStyle: thankYouSubtitle.fontStyle.toLowerCase() as 'normal' | 'italic', textAlign: cssAlignment(thankYouSubtitle.alignment), ...cssMargins(thankYouSubtitle.margins) }}
+        >
+          {thankYouSettings.description || 'Your response has been recorded.'}
+        </p>
+        {renderButton(thankYouButtonStyle, thankYouSettings.buttonText, () => {}, 'preview-thank-you-button')}
+      </>
+    )
+  }
+
+  function renderQuestion() {
+    if (!currentQuestion) return <p className="text-center text-xs text-slate-500">Add a survey question to preview it.</p>
+
+    const savedSelections = selectedOptions[currentQuestion.id] ?? []
+    const questionSelections = isCheckboxLayout ? savedSelections : savedSelections.slice(-1)
+    const ctaTextStyle = {
+      color: titleStyle.color,
+      fontFamily: titleStyle.fontFamily,
+      fontSize: titleStyle.fontSize,
+      fontWeight: titleStyle.bold ? 'bold' : titleStyle.fontWeight,
+      fontStyle: titleStyle.italic ? 'italic' : 'normal',
+      textDecoration: titleStyle.underline ? 'underline' : 'none',
+      textAlign: cssAlignment(titleStyle.alignment),
+      ...cssMargins(titleStyle.margins),
+    } satisfies CSSProperties
+    const subtitleTextStyle: CSSProperties = {
+      color: subtitleStyle.color,
+      fontFamily: subtitleStyle.fontFamily,
+      fontSize: subtitleStyle.fontSize,
+      fontWeight: subtitleStyle.fontWeight,
+      fontStyle: subtitleStyle.fontStyle.toLowerCase() as 'normal' | 'italic',
+      textAlign: cssAlignment(subtitleStyle.alignment),
+      ...cssMargins(subtitleStyle.margins),
+    }
+    const alternativeLayout = optionListStyle.layout === 'Alternative Layout'
+
+    return (
+      <>
+        {renderCrossButton()}
+        <h3 style={ctaTextStyle} className="break-words">
+          {currentQuestion.title || `Question ${questionIndex + 1}`}
+        </h3>
+        {currentQuestion.description && <p style={subtitleTextStyle} className="break-words">{currentQuestion.description}</p>}
+        <div className={`mt-3 grid gap-2 ${alternativeLayout ? 'grid-cols-2' : 'grid-cols-1'}`} style={{ rowGap: optionListStyle.optionSpacing }}>
+          {currentQuestion.options.map((option, index) => {
+            const isSelected = questionSelections.includes(option.id)
+            const optionStyle = isSelected ? stylingSettings.selectedOption : stylingSettings.unselectedOption
+            const optionAppearance: CSSProperties = {
+              minHeight: optionListStyle.optionHeight,
+              border: `${optionStyle.borderWidth}px solid ${optionStyle.borderColor}`,
+              borderRadius: `${optionListStyle.cornerRadius.topLeft}px ${optionListStyle.cornerRadius.topRight}px ${optionListStyle.cornerRadius.bottomRight}px ${optionListStyle.cornerRadius.bottomLeft}px`,
+              backgroundColor: optionStyle.backgroundColor,
+              color: optionStyle.textColor,
+              fontSize: optionStyle.fontSize,
+              fontWeight: optionStyle.fontWeight,
+              fontStyle: optionStyle.fontStyle.toLowerCase() as 'normal' | 'italic',
+              textAlign: cssAlignment(optionStyle.alignment),
+              paddingLeft: optionListStyle.bulletSpacing,
+              paddingRight: optionListStyle.bulletSpacing,
+            }
+
+            return (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => toggleOption(option.id)}
+                style={optionAppearance}
+                className="flex w-full items-center gap-2.5 px-2 py-2 transition-colors"
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex shrink-0 items-center justify-center border"
+                  style={{
+                    width: 15,
+                    height: 15,
+                    borderColor: optionStyle.borderColor,
+                    borderRadius: isCheckboxLayout ? 3 : '50%',
+                    backgroundColor: isSelected ? optionStyle.borderColor : 'transparent',
+                    color: '#ffffff',
+                  }}
+                >
+                  {isSelected && <span className="text-[10px] leading-none">{isCheckboxLayout ? '✓' : '•'}</span>}
+                </span>
+                <span className="min-w-0 flex-1 break-words">{option.value || `Option ${index + 1}`}</span>
+              </button>
+            )
+          })}
+        </div>
+        {currentQuestion.additionalComments && (
+          <textarea
+            aria-label="Additional comments"
+            placeholder="Additional comments"
+            value={comments[currentQuestion.id] ?? ''}
+            onChange={(event) => setComments((current) => ({ ...current, [currentQuestion.id]: event.currentTarget.value }))}
+            style={{
+              border: `${stylingSettings.additionalComments.borderWidth}px solid ${stylingSettings.additionalComments.borderColor}`,
+              backgroundColor: stylingSettings.additionalComments.backgroundColor,
+              color: stylingSettings.additionalComments.textColor,
+              fontSize: stylingSettings.additionalComments.fontSize,
+              fontWeight: stylingSettings.additionalComments.fontWeight,
+              fontStyle: stylingSettings.additionalComments.fontStyle.toLowerCase() as 'normal' | 'italic',
+              textAlign: cssAlignment(stylingSettings.additionalComments.alignment),
+            }}
+            className="mt-3 min-h-16 w-full resize-none rounded-md p-2 outline-none"
+          />
+        )}
+        {renderButton(ctaStyle, currentQuestion.submitButtonText, advancePreview, 'preview-submit-button')}
+      </>
+    )
+  }
+
   return (
-    <aside className="flex min-w-0 flex-col items-center rounded-xl border border-slate-200 bg-white px-5 py-6 shadow-sm">
+    <aside className="flex min-w-0 flex-col items-center rounded-xl border border-slate-200 bg-white px-5 py-6 shadow-sm lg:sticky lg:top-6">
       <div className="w-full text-left">
         <h2 className="text-sm font-semibold text-slate-900">Mobile preview</h2>
-        <p className="mt-1 text-xs text-slate-500">Preview of your survey</p>
+        <p className="mt-1 text-xs text-slate-500">Preview updates as you edit</p>
       </div>
       <div className="mt-6 flex h-[28rem] w-56 max-w-full flex-col overflow-hidden rounded-[2rem] border-[6px] border-slate-800 bg-white shadow-inner">
         <div className="flex h-7 shrink-0 items-center justify-center bg-slate-800">
           <div className="h-1.5 w-14 rounded-full bg-slate-600" />
         </div>
-        <div className="flex flex-1 items-center justify-center bg-slate-50 p-5">
-          <p className="text-center text-xs text-slate-400">Survey preview</p>
+        <div
+          className="min-h-0 flex-1 overflow-y-auto p-3"
+          style={{ backgroundColor: rgbaColor(appearance.backdropColor, appearance.backdropOpacity) }}
+        >
+          <div style={surveyStyle} className="break-words p-3">
+            {displayReady ? showThankYouPage && thankYouSettings.enabled ? renderThankYouPage() : renderQuestion() : (
+              <p className="py-8 text-center text-xs text-slate-500">Your survey will appear shortly.</p>
+            )}
+          </div>
         </div>
         <div className="flex h-6 shrink-0 items-center justify-center bg-white">
           <div className="h-1 w-16 rounded-full bg-slate-300" />
@@ -1397,7 +1729,11 @@ function App() {
           onSubtitleMarginsChange={updateSubtitleMargins}
           onOptionRadiusChange={updateOptionRadius}
         />
-        <MobilePreview />
+        <MobilePreview
+          questions={questions}
+          thankYouSettings={thankYouSettings}
+          stylingSettings={stylingSettings}
+        />
       </main>
     </div>
   )
