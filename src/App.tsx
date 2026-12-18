@@ -2,11 +2,17 @@ import { useRef, useState } from 'react'
 
 type EditorTab = 'content' | 'styling'
 type QuestionOption = { id: number; value: string }
+type QuestionCondition = {
+  selectedOptionId: number | null
+  redirectQuestionId: number | null
+}
 type QuestionData = {
   id: number
   title: string
   description: string
   options: QuestionOption[]
+  additionalComments: boolean
+  condition: QuestionCondition | null
 }
 
 function EditorTabs({ activeTab, onTabChange }: {
@@ -54,6 +60,12 @@ function QuestionSection({
   onOptionChange,
   onAddOption,
   onDeleteOption,
+  allQuestions,
+  onAdditionalCommentsChange,
+  onAddCondition,
+  onRemoveCondition,
+  onConditionOptionChange,
+  onConditionRedirectChange,
 }: {
   question: QuestionData
   number: number
@@ -62,6 +74,12 @@ function QuestionSection({
   onOptionChange: (questionId: number, optionId: number, value: string) => void
   onAddOption: (questionId: number) => void
   onDeleteOption: (questionId: number, optionId: number) => void
+  allQuestions: QuestionData[]
+  onAdditionalCommentsChange: (questionId: number, enabled: boolean) => void
+  onAddCondition: (questionId: number) => void
+  onRemoveCondition: (questionId: number) => void
+  onConditionOptionChange: (questionId: number, optionId: number | null) => void
+  onConditionRedirectChange: (questionId: number, targetId: number | null) => void
 }) {
   return (
     <section className="space-y-5 rounded-lg border border-slate-200 bg-white p-5">
@@ -127,6 +145,90 @@ function QuestionSection({
           Add Option
         </button>
       </fieldset>
+      <section className="flex items-center justify-between gap-4 rounded-lg bg-slate-50 px-4 py-3">
+        <div>
+          <h4 className="text-sm font-medium text-slate-800">Additional Comments</h4>
+          <p className="mt-0.5 text-xs text-slate-500">Allow respondents to leave a comment.</p>
+        </div>
+        <label className="inline-flex shrink-0 items-center gap-2 text-sm text-slate-700">
+          <input
+            type="checkbox"
+            checked={question.additionalComments}
+            onChange={(event) => onAdditionalCommentsChange(question.id, event.currentTarget.checked)}
+            className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+          />
+          <span>{question.additionalComments ? 'Enabled' : 'Disabled'}</span>
+        </label>
+      </section>
+      <section className="space-y-4 border-t border-slate-200 pt-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h4 className="text-sm font-semibold text-slate-800">Logic</h4>
+            <p className="mt-0.5 text-xs text-slate-500">Configure a mock redirect condition for this question.</p>
+          </div>
+          {question.condition ? (
+            <button
+              type="button"
+              onClick={() => onRemoveCondition(question.id)}
+              className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-white"
+            >
+              Remove Condition
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onAddCondition(question.id)}
+              className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-white"
+            >
+              Add Condition
+            </button>
+          )}
+        </div>
+        {question.condition && (
+          <div className="grid gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor={`question-${question.id}-condition-option`} className="mb-2 block text-xs font-medium text-slate-600">
+                Selected Option
+              </label>
+              <select
+                id={`question-${question.id}-condition-option`}
+                value={question.condition.selectedOptionId ?? ''}
+                onChange={(event) => onConditionOptionChange(
+                  question.id,
+                  event.currentTarget.value ? Number(event.currentTarget.value) : null,
+                )}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              >
+                {question.options.map((option, index) => (
+                  <option key={option.id} value={option.id}>
+                    {option.value.trim() || `Option ${index + 1}`}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor={`question-${question.id}-condition-redirect`} className="mb-2 block text-xs font-medium text-slate-600">
+                Redirect To
+              </label>
+              <select
+                id={`question-${question.id}-condition-redirect`}
+                value={question.condition.redirectQuestionId ?? ''}
+                onChange={(event) => onConditionRedirectChange(
+                  question.id,
+                  event.currentTarget.value ? Number(event.currentTarget.value) : null,
+                )}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              >
+                {allQuestions.map((targetQuestion, index) => (
+                  <option key={targetQuestion.id} value={targetQuestion.id}>
+                    {targetQuestion.title.trim() || `Question ${index + 1}`}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        )}
+      </section>
     </section>
   )
 }
@@ -141,6 +243,11 @@ function EditorWorkspace({
   onOptionChange,
   onAddOption,
   onDeleteOption,
+  onAdditionalCommentsChange,
+  onAddCondition,
+  onRemoveCondition,
+  onConditionOptionChange,
+  onConditionRedirectChange,
 }: {
   activeTab: EditorTab
   onTabChange: (tab: EditorTab) => void
@@ -151,6 +258,11 @@ function EditorWorkspace({
   onOptionChange: (questionId: number, optionId: number, value: string) => void
   onAddOption: (questionId: number) => void
   onDeleteOption: (questionId: number, optionId: number) => void
+  onAdditionalCommentsChange: (questionId: number, enabled: boolean) => void
+  onAddCondition: (questionId: number) => void
+  onRemoveCondition: (questionId: number) => void
+  onConditionOptionChange: (questionId: number, optionId: number | null) => void
+  onConditionRedirectChange: (questionId: number, targetId: number | null) => void
 }) {
   const isContentTab = activeTab === 'content'
   const pageCount = questions.length
@@ -204,6 +316,12 @@ function EditorWorkspace({
                   onOptionChange={onOptionChange}
                   onAddOption={onAddOption}
                   onDeleteOption={onDeleteOption}
+                  allQuestions={questions}
+                  onAdditionalCommentsChange={onAdditionalCommentsChange}
+                  onAddCondition={onAddCondition}
+                  onRemoveCondition={onRemoveCondition}
+                  onConditionOptionChange={onConditionOptionChange}
+                  onConditionRedirectChange={onConditionRedirectChange}
                 />
               ))}
             </div>
@@ -251,11 +369,28 @@ function App() {
     title: '',
     description: '',
     options: [{ id: 1, value: '' }, { id: 2, value: '' }],
+    additionalComments: false,
+    condition: null,
   }])
 
   function handlePageCountChange(count: number) {
     if (count < questions.length) {
-      setQuestions((currentQuestions) => currentQuestions.slice(0, count))
+      setQuestions((currentQuestions) => {
+        const retainedQuestions = currentQuestions.slice(0, count)
+        const retainedIds = new Set(retainedQuestions.map((question) => question.id))
+        const fallbackTargetId = retainedQuestions[0]?.id ?? null
+
+        return retainedQuestions.map((question) => {
+          const condition = question.condition
+          if (condition?.redirectQuestionId && !retainedIds.has(condition.redirectQuestionId)) {
+            return {
+              ...question,
+              condition: { ...condition, redirectQuestionId: fallbackTargetId },
+            }
+          }
+          return question
+        })
+      })
       return
     }
 
@@ -264,6 +399,8 @@ function App() {
         id: nextQuestionId.current++,
         title: '',
         description: '',
+        additionalComments: false,
+        condition: null,
         options: [
           { id: nextOptionId.current++, value: '' },
           { id: nextOptionId.current++, value: '' },
@@ -302,11 +439,49 @@ function App() {
   }
 
   function handleDeleteOption(questionId: number, optionId: number) {
-    setQuestions((currentQuestions) => currentQuestions.map((question) =>
-      question.id === questionId && question.options.length > 2
-        ? { ...question, options: question.options.filter((option) => option.id !== optionId) }
-        : question,
-    ))
+    setQuestions((currentQuestions) => currentQuestions.map((question) => {
+      if (question.id !== questionId || question.options.length <= 2) {
+        return question
+      }
+
+      const options = question.options.filter((option) => option.id !== optionId)
+      const condition = question.condition?.selectedOptionId === optionId
+        ? { ...question.condition, selectedOptionId: options[0].id }
+        : question.condition
+
+      return { ...question, options, condition }
+    }))
+  }
+
+  function handleAddCondition(questionId: number) {
+    const question = questions.find((item) => item.id === questionId)
+    if (!question) return
+
+    const firstTarget = questions.find((item) => item.id !== questionId) ?? question
+    updateQuestion(questionId, {
+      condition: {
+        selectedOptionId: question.options[0]?.id ?? null,
+        redirectQuestionId: firstTarget.id,
+      },
+    })
+  }
+
+  function handleConditionOptionChange(questionId: number, optionId: number | null) {
+    const question = questions.find((item) => item.id === questionId)
+    if (question?.condition) {
+      updateQuestion(questionId, {
+        condition: { ...question.condition, selectedOptionId: optionId },
+      })
+    }
+  }
+
+  function handleConditionRedirectChange(questionId: number, targetId: number | null) {
+    const question = questions.find((item) => item.id === questionId)
+    if (question?.condition) {
+      updateQuestion(questionId, {
+        condition: { ...question.condition, redirectQuestionId: targetId },
+      })
+    }
   }
 
   return (
@@ -329,6 +504,11 @@ function App() {
           onOptionChange={handleOptionChange}
           onAddOption={handleAddOption}
           onDeleteOption={handleDeleteOption}
+          onAdditionalCommentsChange={(questionId, enabled) => updateQuestion(questionId, { additionalComments: enabled })}
+          onAddCondition={handleAddCondition}
+          onRemoveCondition={(questionId) => updateQuestion(questionId, { condition: null })}
+          onConditionOptionChange={handleConditionOptionChange}
+          onConditionRedirectChange={handleConditionRedirectChange}
         />
         <MobilePreview />
       </main>
