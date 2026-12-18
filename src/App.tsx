@@ -1,6 +1,13 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 type EditorTab = 'content' | 'styling'
+type QuestionOption = { id: number; value: string }
+type QuestionData = {
+  id: number
+  title: string
+  description: string
+  options: QuestionOption[]
+}
 
 function EditorTabs({ activeTab, onTabChange }: {
   activeTab: EditorTab
@@ -39,21 +46,114 @@ function EditorTabs({ activeTab, onTabChange }: {
   )
 }
 
-function QuestionSection({ number }: { number: number }) {
+function QuestionSection({
+  question,
+  number,
+  onTitleChange,
+  onDescriptionChange,
+  onOptionChange,
+  onAddOption,
+  onDeleteOption,
+}: {
+  question: QuestionData
+  number: number
+  onTitleChange: (questionId: number, value: string) => void
+  onDescriptionChange: (questionId: number, value: string) => void
+  onOptionChange: (questionId: number, optionId: number, value: string) => void
+  onAddOption: (questionId: number) => void
+  onDeleteOption: (questionId: number, optionId: number) => void
+}) {
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-5">
+    <section className="space-y-5 rounded-lg border border-slate-200 bg-white p-5">
       <h3 className="text-sm font-semibold text-slate-800">Question {number}</h3>
+      <div>
+        <label htmlFor={`question-${question.id}-title`} className="mb-2 block text-sm font-medium text-slate-700">
+          Question Title
+        </label>
+        <input
+          id={`question-${question.id}-title`}
+          type="text"
+          value={question.title}
+          onChange={(event) => onTitleChange(question.id, event.currentTarget.value)}
+          placeholder="Enter a question title"
+          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        />
+      </div>
+      <div>
+        <label htmlFor={`question-${question.id}-description`} className="mb-2 block text-sm font-medium text-slate-700">
+          Question Description
+        </label>
+        <textarea
+          id={`question-${question.id}-description`}
+          value={question.description}
+          onChange={(event) => onDescriptionChange(question.id, event.currentTarget.value)}
+          placeholder="Add a description (optional)"
+          rows={3}
+          className="w-full resize-y rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        />
+      </div>
+      <fieldset className="space-y-3">
+        <legend className="text-sm font-medium text-slate-700">Options</legend>
+        {question.options.map((option, index) => (
+          <div key={option.id} className="flex items-end gap-3">
+            <div className="min-w-0 flex-1">
+              <label htmlFor={`question-${question.id}-option-${option.id}`} className="mb-2 block text-xs font-medium text-slate-500">
+                Option {index + 1}
+              </label>
+              <input
+                id={`question-${question.id}-option-${option.id}`}
+                type="text"
+                value={option.value}
+                onChange={(event) => onOptionChange(question.id, option.id, event.currentTarget.value)}
+                placeholder={`Enter option ${index + 1}`}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => onDeleteOption(question.id, option.id)}
+              disabled={question.options.length <= 2}
+              className="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Delete
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={() => onAddOption(question.id)}
+          className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+        >
+          Add Option
+        </button>
+      </fieldset>
     </section>
   )
 }
 
-function EditorWorkspace({ activeTab, onTabChange, pageCount, onPageCountChange }: {
+function EditorWorkspace({
+  activeTab,
+  onTabChange,
+  questions,
+  onPageCountChange,
+  onQuestionTitleChange,
+  onQuestionDescriptionChange,
+  onOptionChange,
+  onAddOption,
+  onDeleteOption,
+}: {
   activeTab: EditorTab
   onTabChange: (tab: EditorTab) => void
-  pageCount: number
+  questions: QuestionData[]
   onPageCountChange: (count: number) => void
+  onQuestionTitleChange: (questionId: number, value: string) => void
+  onQuestionDescriptionChange: (questionId: number, value: string) => void
+  onOptionChange: (questionId: number, optionId: number, value: string) => void
+  onAddOption: (questionId: number) => void
+  onDeleteOption: (questionId: number, optionId: number) => void
 }) {
   const isContentTab = activeTab === 'content'
+  const pageCount = questions.length
 
   return (
     <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
@@ -94,8 +194,17 @@ function EditorWorkspace({ activeTab, onTabChange, pageCount, onPageCountChange 
               </div>
             </section>
             <div className="space-y-3">
-              {Array.from({ length: pageCount }, (_, index) => (
-                <QuestionSection key={index + 1} number={index + 1} />
+              {questions.map((question, index) => (
+                <QuestionSection
+                  key={question.id}
+                  question={question}
+                  number={index + 1}
+                  onTitleChange={onQuestionTitleChange}
+                  onDescriptionChange={onQuestionDescriptionChange}
+                  onOptionChange={onOptionChange}
+                  onAddOption={onAddOption}
+                  onDeleteOption={onDeleteOption}
+                />
               ))}
             </div>
           </div>
@@ -135,7 +244,70 @@ function MobilePreview() {
 
 function App() {
   const [activeTab, setActiveTab] = useState<EditorTab>('content')
-  const [pageCount, setPageCount] = useState(1)
+  const nextQuestionId = useRef(2)
+  const nextOptionId = useRef(3)
+  const [questions, setQuestions] = useState<QuestionData[]>([{
+    id: 1,
+    title: '',
+    description: '',
+    options: [{ id: 1, value: '' }, { id: 2, value: '' }],
+  }])
+
+  function handlePageCountChange(count: number) {
+    if (count < questions.length) {
+      setQuestions((currentQuestions) => currentQuestions.slice(0, count))
+      return
+    }
+
+    if (count > questions.length) {
+      const newQuestions = Array.from({ length: count - questions.length }, () => ({
+        id: nextQuestionId.current++,
+        title: '',
+        description: '',
+        options: [
+          { id: nextOptionId.current++, value: '' },
+          { id: nextOptionId.current++, value: '' },
+        ],
+      }))
+      setQuestions((currentQuestions) => [...currentQuestions, ...newQuestions])
+    }
+  }
+
+  function updateQuestion(questionId: number, updates: Partial<Omit<QuestionData, 'id'>>) {
+    setQuestions((currentQuestions) => currentQuestions.map((question) =>
+      question.id === questionId ? { ...question, ...updates } : question,
+    ))
+  }
+
+  function handleOptionChange(questionId: number, optionId: number, value: string) {
+    setQuestions((currentQuestions) => currentQuestions.map((question) =>
+      question.id === questionId
+        ? {
+            ...question,
+            options: question.options.map((option) =>
+              option.id === optionId ? { ...option, value } : option,
+            ),
+          }
+        : question,
+    ))
+  }
+
+  function handleAddOption(questionId: number) {
+    const newOption = { id: nextOptionId.current++, value: '' }
+    setQuestions((currentQuestions) => currentQuestions.map((question) =>
+      question.id === questionId
+        ? { ...question, options: [...question.options, newOption] }
+        : question,
+    ))
+  }
+
+  function handleDeleteOption(questionId: number, optionId: number) {
+    setQuestions((currentQuestions) => currentQuestions.map((question) =>
+      question.id === questionId && question.options.length > 2
+        ? { ...question, options: question.options.filter((option) => option.id !== optionId) }
+        : question,
+    ))
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -150,8 +322,13 @@ function App() {
         <EditorWorkspace
           activeTab={activeTab}
           onTabChange={setActiveTab}
-          pageCount={pageCount}
-          onPageCountChange={setPageCount}
+          questions={questions}
+          onPageCountChange={handlePageCountChange}
+          onQuestionTitleChange={(questionId, value) => updateQuestion(questionId, { title: value })}
+          onQuestionDescriptionChange={(questionId, value) => updateQuestion(questionId, { description: value })}
+          onOptionChange={handleOptionChange}
+          onAddOption={handleAddOption}
+          onDeleteOption={handleDeleteOption}
         />
         <MobilePreview />
       </main>
