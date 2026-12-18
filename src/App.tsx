@@ -21,6 +21,29 @@ type OptionStyleSettings = {
   fontStyle: 'Normal' | 'Italic'
   alignment: 'Left' | 'Center' | 'Right'
 }
+type PageTextStyling = {
+  color: string
+  fontFamily: string
+  fontSize: number
+  fontStyle: 'Normal' | 'Italic'
+  alignment: 'Left' | 'Center' | 'Right'
+  margins: Margins
+}
+type ButtonStyling = {
+  fullWidth: boolean
+  borderColor: string
+  textColor: string
+  backgroundColor: string
+  fontFamily: string
+  fontSize: number
+  fontStyle: 'Normal' | 'Italic'
+  height: number
+  width: number
+  borderWidth: number
+  cornerRadius: CornerRadius
+  alignment: 'Left' | 'Center' | 'Right'
+  margins: Margins
+}
 type StylingSettings = {
   appearance: {
     backgroundColor: string
@@ -40,6 +63,22 @@ type StylingSettings = {
   }
   selectedOption: OptionStyleSettings
   unselectedOption: OptionStyleSettings
+  additionalComments: OptionStyleSettings
+  ctaButton: ButtonStyling
+  crossButton: {
+    enabled: boolean
+    style: string
+    customIcon: File | null
+    crossColor: string
+    fillColor: string
+    strokeColor: string
+    size: number
+    margins: Margins
+  }
+  thankYouTitle: PageTextStyling
+  thankYouSubtitle: PageTextStyling
+  image: { width: number; height: number; margins: Margins }
+  thankYouButton: ButtonStyling
 }
 type QuestionOption = { id: number; value: string }
 type QuestionCondition = {
@@ -68,6 +107,7 @@ type QuestionData = {
 const fontWeights = ['300', '400', '500', '600', '700', '800']
 const textStyles: StylingSettings['selectedOption']['fontStyle'][] = ['Normal', 'Italic']
 const alignments: StylingSettings['selectedOption']['alignment'][] = ['Left', 'Center', 'Right']
+const crossButtonStyles = ['Simple X', 'Rounded X', 'Circle X']
 
 const initialStylingSettings: StylingSettings = {
   appearance: {
@@ -98,6 +138,36 @@ const initialStylingSettings: StylingSettings = {
   unselectedOption: {
     borderColor: '#cbd5e1', textColor: '#334155', backgroundColor: '#ffffff',
     borderWidth: 1, fontSize: 14, fontWeight: '400', fontStyle: 'Normal', alignment: 'Left',
+  },
+  additionalComments: {
+    borderColor: '#cbd5e1', textColor: '#334155', backgroundColor: '#ffffff',
+    borderWidth: 1, fontSize: 14, fontWeight: '400', fontStyle: 'Normal', alignment: 'Left',
+  },
+  ctaButton: {
+    fullWidth: false, borderColor: '#cbd5e1', textColor: '#ffffff', backgroundColor: '#2563eb',
+    fontFamily: 'Arial', fontSize: 14, fontStyle: 'Normal', height: 44, width: 160,
+    borderWidth: 1, cornerRadius: { topLeft: 8, topRight: 8, bottomLeft: 8, bottomRight: 8 },
+    alignment: 'Center', margins: { top: 8, bottom: 0, left: 0, right: 0 },
+  },
+  crossButton: {
+    enabled: true, style: crossButtonStyles[0], customIcon: null,
+    crossColor: '#334155', fillColor: '#ffffff', strokeColor: '#cbd5e1', size: 24,
+    margins: { top: 0, bottom: 0, left: 0, right: 0 },
+  },
+  thankYouTitle: {
+    color: '#0f172a', fontFamily: 'Arial', fontSize: 24, fontStyle: 'Normal',
+    alignment: 'Center', margins: { top: 0, bottom: 8, left: 0, right: 0 },
+  },
+  thankYouSubtitle: {
+    color: '#64748b', fontFamily: 'Arial', fontSize: 14, fontStyle: 'Normal',
+    alignment: 'Center', margins: { top: 0, bottom: 16, left: 0, right: 0 },
+  },
+  image: { width: 240, height: 160, margins: { top: 0, bottom: 16, left: 0, right: 0 } },
+  thankYouButton: {
+    fullWidth: false, borderColor: '#cbd5e1', textColor: '#ffffff', backgroundColor: '#2563eb',
+    fontFamily: 'Arial', fontSize: 14, fontStyle: 'Normal', height: 44, width: 160,
+    borderWidth: 1, cornerRadius: { topLeft: 8, topRight: 8, bottomLeft: 8, bottomRight: 8 },
+    alignment: 'Center', margins: { top: 8, bottom: 0, left: 0, right: 0 },
   },
 }
 
@@ -407,6 +477,13 @@ function StylingWorkspace({
 
         <OptionStyleCard title="Selected Option Styling" section="selectedOption" settings={settings.selectedOption} onUpdate={onUpdate} />
         <OptionStyleCard title="Unselected Option Styling" section="unselectedOption" settings={settings.unselectedOption} onUpdate={onUpdate} />
+        <OptionStyleCard title="Additional Comments Styling" section="additionalComments" settings={settings.additionalComments} onUpdate={onUpdate} />
+        <ButtonStyleCard title="CTA Button Styling" section="ctaButton" settings={settings.ctaButton} onUpdate={onUpdate} />
+        <CrossButtonStyleCard settings={settings.crossButton} onUpdate={onUpdate} />
+        <PageTextStyleCard title="Thank You Page Title Styling" section="thankYouTitle" settings={settings.thankYouTitle} onUpdate={onUpdate} />
+        <PageTextStyleCard title="Thank You Page Subtitle Styling" section="thankYouSubtitle" settings={settings.thankYouSubtitle} onUpdate={onUpdate} />
+        <ImageStyleCard settings={settings.image} onUpdate={onUpdate} />
+        <ButtonStyleCard title="Thank You Button Styling" section="thankYouButton" settings={settings.thankYouButton} onUpdate={onUpdate} />
       </div>
     </div>
   )
@@ -419,11 +496,13 @@ function OptionStyleCard({
   onUpdate,
 }: {
   title: string
-  section: 'selectedOption' | 'unselectedOption'
+  section: 'selectedOption' | 'unselectedOption' | 'additionalComments'
   settings: OptionStyleSettings
   onUpdate: <K extends keyof StylingSettings>(section: K, updates: Partial<StylingSettings[K]>) => void
 }) {
-  const prefix = section === 'selectedOption' ? 'selected-option' : 'unselected-option'
+  const prefix = section === 'selectedOption'
+    ? 'selected-option'
+    : section === 'unselectedOption' ? 'unselected-option' : 'additional-comment'
 
   return (
     <StylingCard title={title}>
@@ -436,6 +515,152 @@ function OptionStyleCard({
         <SelectSetting id={`${prefix}-font-weight`} label="Font Weight" value={settings.fontWeight} options={fontWeights} onChange={(fontWeight) => onUpdate(section, { fontWeight })} />
         <SelectSetting id={`${prefix}-font-style`} label="Font Style" value={settings.fontStyle} options={textStyles} onChange={(value) => onUpdate(section, { fontStyle: value as OptionStyleSettings['fontStyle'] })} />
         <SelectSetting id={`${prefix}-alignment`} label="Alignment" value={settings.alignment} options={alignments} onChange={(value) => onUpdate(section, { alignment: value as OptionStyleSettings['alignment'] })} />
+      </div>
+    </StylingCard>
+  )
+}
+
+function PageTextStyleCard({ title, section, settings, onUpdate }: {
+  title: string
+  section: 'thankYouTitle' | 'thankYouSubtitle'
+  settings: PageTextStyling
+  onUpdate: <K extends keyof StylingSettings>(section: K, updates: Partial<StylingSettings[K]>) => void
+}) {
+  const prefix = section === 'thankYouTitle' ? 'thank-you-title' : 'thank-you-subtitle'
+
+  return (
+    <StylingCard title={title}>
+      <div className="grid grid-cols-2 gap-3">
+        <ColorSetting id={`${prefix}-color`} label="Color" value={settings.color} onChange={(color) => onUpdate(section, { color })} />
+        <TextSetting id={`${prefix}-font-family`} label="Font Family" value={settings.fontFamily} onChange={(fontFamily) => onUpdate(section, { fontFamily })} />
+        <NumberSetting id={`${prefix}-font-size`} label="Font Size (px)" value={settings.fontSize} min={1} onChange={(fontSize) => onUpdate(section, { fontSize })} />
+        <SelectSetting id={`${prefix}-font-style`} label="Font Style" value={settings.fontStyle} options={textStyles} onChange={(fontStyle) => onUpdate(section, { fontStyle: fontStyle as PageTextStyling['fontStyle'] })} />
+        <SelectSetting id={`${prefix}-alignment`} label="Alignment" value={settings.alignment} options={alignments} onChange={(alignment) => onUpdate(section, { alignment: alignment as PageTextStyling['alignment'] })} />
+      </div>
+      <div className="mt-4">
+        <p className="mb-2 text-xs font-medium text-slate-600">Margins (px)</p>
+        <MarginSettings
+          idPrefix={`${prefix}-margin`}
+          value={settings.margins}
+          onChange={(updates) => onUpdate(section, { margins: { ...settings.margins, ...updates } })}
+        />
+      </div>
+    </StylingCard>
+  )
+}
+
+function ButtonStyleCard({ title, section, settings, onUpdate }: {
+  title: string
+  section: 'ctaButton' | 'thankYouButton'
+  settings: ButtonStyling
+  onUpdate: <K extends keyof StylingSettings>(section: K, updates: Partial<StylingSettings[K]>) => void
+}) {
+  const prefix = section === 'ctaButton' ? 'cta-button' : 'thank-you-button'
+
+  return (
+    <StylingCard title={title}>
+      <div className="mb-3">
+        <ToggleSetting
+          id={`${prefix}-full-width`}
+          label={section === 'ctaButton' ? 'Occupy Full Width' : 'Full Width'}
+          checked={settings.fullWidth}
+          onChange={(fullWidth) => onUpdate(section, { fullWidth })}
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <ColorSetting id={`${prefix}-border-color`} label="Border Color" value={settings.borderColor} onChange={(borderColor) => onUpdate(section, { borderColor })} />
+        <ColorSetting id={`${prefix}-text-color`} label="Text Color" value={settings.textColor} onChange={(textColor) => onUpdate(section, { textColor })} />
+        <ColorSetting id={`${prefix}-background-color`} label="Background Color" value={settings.backgroundColor} onChange={(backgroundColor) => onUpdate(section, { backgroundColor })} />
+        <TextSetting id={`${prefix}-font-family`} label="Font Family" value={settings.fontFamily} onChange={(fontFamily) => onUpdate(section, { fontFamily })} />
+        <NumberSetting id={`${prefix}-font-size`} label="Font Size (px)" value={settings.fontSize} min={1} onChange={(fontSize) => onUpdate(section, { fontSize })} />
+        <SelectSetting id={`${prefix}-font-style`} label="Font Style" value={settings.fontStyle} options={textStyles} onChange={(fontStyle) => onUpdate(section, { fontStyle: fontStyle as ButtonStyling['fontStyle'] })} />
+        <NumberSetting id={`${prefix}-height`} label="Height (px)" value={settings.height} min={0} onChange={(height) => onUpdate(section, { height })} />
+        <NumberSetting id={`${prefix}-width`} label="Width (px)" value={settings.width} min={0} onChange={(width) => onUpdate(section, { width })} />
+        <NumberSetting id={`${prefix}-border-width`} label="Border Width (px)" value={settings.borderWidth} min={0} onChange={(borderWidth) => onUpdate(section, { borderWidth })} />
+        <SelectSetting id={`${prefix}-alignment`} label="Alignment" value={settings.alignment} options={alignments} onChange={(alignment) => onUpdate(section, { alignment: alignment as ButtonStyling['alignment'] })} />
+      </div>
+      <div className="mt-4">
+        <p className="mb-2 text-xs font-medium text-slate-600">Corner Radius (px)</p>
+        <CornerRadiusSettings
+          idPrefix={`${prefix}-radius`}
+          value={settings.cornerRadius}
+          onChange={(updates) => onUpdate(section, { cornerRadius: { ...settings.cornerRadius, ...updates } })}
+        />
+      </div>
+      <div className="mt-4">
+        <p className="mb-2 text-xs font-medium text-slate-600">Margins (px)</p>
+        <MarginSettings
+          idPrefix={`${prefix}-margin`}
+          value={settings.margins}
+          onChange={(updates) => onUpdate(section, { margins: { ...settings.margins, ...updates } })}
+        />
+      </div>
+    </StylingCard>
+  )
+}
+
+function CrossButtonStyleCard({ settings, onUpdate }: {
+  settings: StylingSettings['crossButton']
+  onUpdate: <K extends keyof StylingSettings>(section: K, updates: Partial<StylingSettings[K]>) => void
+}) {
+  return (
+    <StylingCard title="Cross Button Styling">
+      <div className="mb-3">
+        <ToggleSetting
+          id="cross-button-enabled"
+          label={settings.enabled ? 'Enabled' : 'Disabled'}
+          checked={settings.enabled}
+          onChange={(enabled) => onUpdate('crossButton', { enabled })}
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <SelectSetting id="cross-button-style" label="Cross Button Style" value={settings.style} options={crossButtonStyles} onChange={(style) => onUpdate('crossButton', { style })} />
+        <ColorSetting id="cross-button-cross-color" label="Cross Color" value={settings.crossColor} onChange={(crossColor) => onUpdate('crossButton', { crossColor })} />
+        <ColorSetting id="cross-button-fill-color" label="Fill Color" value={settings.fillColor} onChange={(fillColor) => onUpdate('crossButton', { fillColor })} />
+        <ColorSetting id="cross-button-stroke-color" label="Stroke Color" value={settings.strokeColor} onChange={(strokeColor) => onUpdate('crossButton', { strokeColor })} />
+        <NumberSetting id="cross-button-size" label="Size (px)" value={settings.size} min={1} onChange={(size) => onUpdate('crossButton', { size })} />
+        <SettingField id="cross-button-custom-icon" label="Upload Custom Cross Icon">
+          <input
+            id="cross-button-custom-icon"
+            type="file"
+            accept="image/svg+xml,image/png,image/jpeg,.svg,.png,.jpg,.jpeg"
+            onChange={(event) => onUpdate('crossButton', { customIcon: event.currentTarget.files?.[0] ?? null })}
+            className="block w-full min-w-0 text-xs text-slate-600 file:mr-2 file:rounded-md file:border-0 file:bg-slate-100 file:px-2 file:py-2 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-200"
+          />
+          <p className="mt-1 truncate text-xs text-slate-500" title={settings.customIcon?.name}>
+            {settings.customIcon?.name ?? 'No custom icon selected'}
+          </p>
+        </SettingField>
+      </div>
+      <div className="mt-4">
+        <p className="mb-2 text-xs font-medium text-slate-600">Margins (px)</p>
+        <MarginSettings
+          idPrefix="cross-button-margin"
+          value={settings.margins}
+          onChange={(updates) => onUpdate('crossButton', { margins: { ...settings.margins, ...updates } })}
+        />
+      </div>
+    </StylingCard>
+  )
+}
+
+function ImageStyleCard({ settings, onUpdate }: {
+  settings: StylingSettings['image']
+  onUpdate: <K extends keyof StylingSettings>(section: K, updates: Partial<StylingSettings[K]>) => void
+}) {
+  return (
+    <StylingCard title="Image Styling">
+      <div className="grid grid-cols-2 gap-3">
+        <NumberSetting id="image-width" label="Width (px)" value={settings.width} min={0} onChange={(width) => onUpdate('image', { width })} />
+        <NumberSetting id="image-height" label="Height (px)" value={settings.height} min={0} onChange={(height) => onUpdate('image', { height })} />
+      </div>
+      <div className="mt-4">
+        <p className="mb-2 text-xs font-medium text-slate-600">Margins (px)</p>
+        <MarginSettings
+          idPrefix="image-margin"
+          value={settings.margins}
+          onChange={(updates) => onUpdate('image', { margins: { ...settings.margins, ...updates } })}
+        />
       </div>
     </StylingCard>
   )
