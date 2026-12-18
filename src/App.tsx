@@ -1269,7 +1269,7 @@ function MobilePreview({ questions, thankYouSettings, stylingSettings }: {
         <span
           className="flex shrink-0 items-center justify-center"
           style={{ width: crossStyle.size, height: crossStyle.size, color: crossStyle.crossColor }}
-          aria-label="Close survey preview"
+          aria-hidden="true"
         >
           {customIconUrl ? (
             <img src={customIconUrl} alt="" className="h-full w-full object-contain" />
@@ -1385,6 +1385,7 @@ function MobilePreview({ questions, thankYouSettings, stylingSettings }: {
       ...cssMargins(subtitleStyle.margins),
     }
     const alternativeLayout = optionListStyle.layout === 'Alternative Layout'
+    const filledLayout = optionListStyle.layout === 'Filled Option'
 
     return (
       <>
@@ -1420,20 +1421,22 @@ function MobilePreview({ questions, thankYouSettings, stylingSettings }: {
                 style={optionAppearance}
                 className="flex w-full items-center gap-2.5 px-2 py-2 transition-colors"
               >
-                <span
-                  aria-hidden="true"
-                  className="flex shrink-0 items-center justify-center border"
-                  style={{
-                    width: 15,
-                    height: 15,
-                    borderColor: optionStyle.borderColor,
-                    borderRadius: isCheckboxLayout ? 3 : '50%',
-                    backgroundColor: isSelected ? optionStyle.borderColor : 'transparent',
-                    color: '#ffffff',
-                  }}
-                >
-                  {isSelected && <span className="text-[10px] leading-none">{isCheckboxLayout ? '✓' : '•'}</span>}
-                </span>
+                {!filledLayout && (
+                  <span
+                    aria-hidden="true"
+                    className="flex shrink-0 items-center justify-center border"
+                    style={{
+                      width: 15,
+                      height: 15,
+                      borderColor: optionStyle.borderColor,
+                      borderRadius: isCheckboxLayout ? 3 : '50%',
+                      backgroundColor: isSelected ? optionStyle.borderColor : 'transparent',
+                      color: '#ffffff',
+                    }}
+                  >
+                    {isSelected && <span className="text-[10px] leading-none">{isCheckboxLayout ? '✓' : '•'}</span>}
+                  </span>
+                )}
                 <span className="min-w-0 flex-1 break-words">{option.value || `Option ${index + 1}`}</span>
               </button>
             )
