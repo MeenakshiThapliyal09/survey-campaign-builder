@@ -80,9 +80,9 @@ survey-campaign-builder/
 
 ## Deployment
 
-Repository: [survey-campaign-builder on GitHub](https://github.com/MeenakshiThapliyal09/survey-campaign-builder)
+Live Demo: [https://survey-campaign-builder-drab.vercel.app](https://survey-campaign-builder-drab.vercel.app)
 
-The live deployment URL will be added after Vercel deployment.
+GitHub Repository: [https://github.com/MeenakshiThapliyal09/survey-campaign-builder](https://github.com/MeenakshiThapliyal09/survey-campaign-builder)
 
 ## Known Limitations
 
