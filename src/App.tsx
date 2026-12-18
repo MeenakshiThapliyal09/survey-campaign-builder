@@ -1,6 +1,46 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 
 type EditorTab = 'content' | 'styling'
+type CornerRadius = { topLeft: number; topRight: number; bottomLeft: number; bottomRight: number }
+type Margins = { top: number; bottom: number; left: number; right: number }
+type TypographySettings = {
+  color: string
+  fontFamily: string
+  fontSize: number
+  fontWeight: string
+  alignment: 'Left' | 'Center' | 'Right'
+  margins: Margins
+}
+type OptionStyleSettings = {
+  borderColor: string
+  textColor: string
+  backgroundColor: string
+  borderWidth: number
+  fontSize: number
+  fontWeight: string
+  fontStyle: 'Normal' | 'Italic'
+  alignment: 'Left' | 'Center' | 'Right'
+}
+type StylingSettings = {
+  appearance: {
+    backgroundColor: string
+    cornerRadius: CornerRadius
+    displayDelay: number
+    backdropColor: string
+    backdropOpacity: number
+  }
+  questionTitle: TypographySettings & { bold: boolean; italic: boolean; underline: boolean }
+  subtitle: TypographySettings & { fontStyle: 'Normal' | 'Italic' }
+  optionList: {
+    layout: string
+    optionHeight: number
+    bulletSpacing: number
+    optionSpacing: number
+    cornerRadius: CornerRadius
+  }
+  selectedOption: OptionStyleSettings
+  unselectedOption: OptionStyleSettings
+}
 type QuestionOption = { id: number; value: string }
 type QuestionCondition = {
   selectedOptionId: number | null
@@ -23,6 +63,42 @@ type QuestionData = {
   additionalComments: boolean
   condition: QuestionCondition | null
   submitButtonText: string
+}
+
+const fontWeights = ['300', '400', '500', '600', '700', '800']
+const textStyles: StylingSettings['selectedOption']['fontStyle'][] = ['Normal', 'Italic']
+const alignments: StylingSettings['selectedOption']['alignment'][] = ['Left', 'Center', 'Right']
+
+const initialStylingSettings: StylingSettings = {
+  appearance: {
+    backgroundColor: '#ffffff',
+    cornerRadius: { topLeft: 8, topRight: 8, bottomLeft: 8, bottomRight: 8 },
+    displayDelay: 0,
+    backdropColor: '#000000',
+    backdropOpacity: 50,
+  },
+  questionTitle: {
+    color: '#0f172a', fontFamily: 'Arial', fontSize: 18, fontWeight: '600',
+    bold: false, italic: false, underline: false, alignment: 'Left',
+    margins: { top: 0, bottom: 8, left: 0, right: 0 },
+  },
+  subtitle: {
+    color: '#64748b', fontFamily: 'Arial', fontSize: 14, fontWeight: '400',
+    fontStyle: 'Normal', alignment: 'Left',
+    margins: { top: 0, bottom: 12, left: 0, right: 0 },
+  },
+  optionList: {
+    layout: 'Radio Style', optionHeight: 40, bulletSpacing: 8, optionSpacing: 8,
+    cornerRadius: { topLeft: 8, topRight: 8, bottomLeft: 8, bottomRight: 8 },
+  },
+  selectedOption: {
+    borderColor: '#2563eb', textColor: '#1e3a8a', backgroundColor: '#eff6ff',
+    borderWidth: 1, fontSize: 14, fontWeight: '500', fontStyle: 'Normal', alignment: 'Left',
+  },
+  unselectedOption: {
+    borderColor: '#cbd5e1', textColor: '#334155', backgroundColor: '#ffffff',
+    borderWidth: 1, fontSize: 14, fontWeight: '400', fontStyle: 'Normal', alignment: 'Left',
+  },
 }
 
 function EditorTabs({ activeTab, onTabChange }: {
@@ -59,6 +135,309 @@ function EditorTabs({ activeTab, onTabChange }: {
         )
       })}
     </div>
+  )
+}
+
+function SettingField({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <label htmlFor={id} className="mb-1.5 block text-xs font-medium text-slate-600">{label}</label>
+      {children}
+    </div>
+  )
+}
+
+function ColorSetting({ id, label, value, onChange }: {
+  id: string
+  label: string
+  value: string
+  onChange: (value: string) => void
+}) {
+  return (
+    <SettingField id={id} label={label}>
+      <input
+        id={id}
+        type="color"
+        value={value}
+        onChange={(event) => onChange(event.currentTarget.value)}
+        className="h-9 w-full cursor-pointer rounded-md border border-slate-300 bg-white p-1"
+      />
+    </SettingField>
+  )
+}
+
+function NumberSetting({ id, label, value, onChange, min, max, step = 1 }: {
+  id: string
+  label: string
+  value: number
+  onChange: (value: number) => void
+  min?: number
+  max?: number
+  step?: number
+}) {
+  return (
+    <SettingField id={id} label={label}>
+      <input
+        id={id}
+        type="number"
+        value={value}
+        min={min}
+        max={max}
+        step={step}
+        onChange={(event) => {
+          const nextValue = event.currentTarget.valueAsNumber
+          onChange(Number.isFinite(nextValue) ? nextValue : 0)
+        }}
+        className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      />
+    </SettingField>
+  )
+}
+
+function TextSetting({ id, label, value, onChange }: {
+  id: string
+  label: string
+  value: string
+  onChange: (value: string) => void
+}) {
+  return (
+    <SettingField id={id} label={label}>
+      <input
+        id={id}
+        type="text"
+        value={value}
+        onChange={(event) => onChange(event.currentTarget.value)}
+        className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      />
+    </SettingField>
+  )
+}
+
+function SelectSetting({ id, label, value, options, onChange }: {
+  id: string
+  label: string
+  value: string
+  options: string[]
+  onChange: (value: string) => void
+}) {
+  return (
+    <SettingField id={id} label={label}>
+      <select
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.currentTarget.value)}
+        className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      >
+        {options.map((option) => <option key={option} value={option}>{option}</option>)}
+      </select>
+    </SettingField>
+  )
+}
+
+function ToggleSetting({ id, label, checked, onChange }: {
+  id: string
+  label: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+}) {
+  return (
+    <label htmlFor={id} className="flex h-full min-h-14 items-center gap-2 rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-700">
+      <input
+        id={id}
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.currentTarget.checked)}
+        className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+      />
+      {label}
+    </label>
+  )
+}
+
+function StylingCard({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="min-w-0 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+      <h3 className="mb-4 text-sm font-semibold text-slate-900">{title}</h3>
+      {children}
+    </section>
+  )
+}
+
+function CornerRadiusSettings({ idPrefix, value, onChange }: {
+  idPrefix: string
+  value: CornerRadius
+  onChange: (updates: Partial<CornerRadius>) => void
+}) {
+  const corners: { key: keyof CornerRadius; label: string }[] = [
+    { key: 'topLeft', label: 'Top Left' },
+    { key: 'topRight', label: 'Top Right' },
+    { key: 'bottomLeft', label: 'Bottom Left' },
+    { key: 'bottomRight', label: 'Bottom Right' },
+  ]
+
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      {corners.map((corner) => (
+        <NumberSetting
+          key={corner.key}
+          id={`${idPrefix}-${corner.key}`}
+          label={`${corner.label} (px)`}
+          value={value[corner.key]}
+          min={0}
+          onChange={(nextValue) => onChange({ [corner.key]: nextValue })}
+        />
+      ))}
+    </div>
+  )
+}
+
+function MarginSettings({ idPrefix, value, onChange }: {
+  idPrefix: string
+  value: Margins
+  onChange: (updates: Partial<Margins>) => void
+}) {
+  const sides: { key: keyof Margins; label: string }[] = [
+    { key: 'top', label: 'Top' },
+    { key: 'bottom', label: 'Bottom' },
+    { key: 'left', label: 'Left' },
+    { key: 'right', label: 'Right' },
+  ]
+
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      {sides.map((side) => (
+        <NumberSetting
+          key={side.key}
+          id={`${idPrefix}-${side.key}`}
+          label={`${side.label} Margin (px)`}
+          value={value[side.key]}
+          onChange={(nextValue) => onChange({ [side.key]: nextValue })}
+        />
+      ))}
+    </div>
+  )
+}
+
+function StylingWorkspace({
+  settings,
+  onUpdate,
+  onAppearanceRadiusChange,
+  onTitleMarginsChange,
+  onSubtitleMarginsChange,
+  onOptionRadiusChange,
+}: {
+  settings: StylingSettings
+  onUpdate: <K extends keyof StylingSettings>(section: K, updates: Partial<StylingSettings[K]>) => void
+  onAppearanceRadiusChange: (updates: Partial<CornerRadius>) => void
+  onTitleMarginsChange: (updates: Partial<Margins>) => void
+  onSubtitleMarginsChange: (updates: Partial<Margins>) => void
+  onOptionRadiusChange: (updates: Partial<CornerRadius>) => void
+}) {
+  const appearance = settings.appearance
+  const title = settings.questionTitle
+  const subtitle = settings.subtitle
+  const optionList = settings.optionList
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <h2 className="text-lg font-semibold text-slate-900">Styling</h2>
+        <p className="mt-1 text-sm text-slate-500">Configure the appearance of your survey.</p>
+      </div>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <StylingCard title="Appearance">
+          <div className="grid grid-cols-2 gap-3">
+            <ColorSetting id="appearance-background-color" label="Background Color" value={appearance.backgroundColor} onChange={(backgroundColor) => onUpdate('appearance', { backgroundColor })} />
+            <NumberSetting id="appearance-display-delay" label="Display Delay (seconds)" value={appearance.displayDelay} min={0} step={0.1} onChange={(displayDelay) => onUpdate('appearance', { displayDelay })} />
+            <ColorSetting id="appearance-backdrop-color" label="Backdrop Color" value={appearance.backdropColor} onChange={(backdropColor) => onUpdate('appearance', { backdropColor })} />
+            <NumberSetting id="appearance-backdrop-opacity" label="Backdrop Opacity (%)" value={appearance.backdropOpacity} min={0} max={100} onChange={(backdropOpacity) => onUpdate('appearance', { backdropOpacity })} />
+          </div>
+          <div className="mt-4">
+            <p className="mb-2 text-xs font-medium text-slate-600">Corner Radius (px)</p>
+            <CornerRadiusSettings idPrefix="appearance-radius" value={appearance.cornerRadius} onChange={onAppearanceRadiusChange} />
+          </div>
+        </StylingCard>
+
+        <StylingCard title="Question Title Styling">
+          <div className="grid grid-cols-2 gap-3">
+            <ColorSetting id="question-title-color" label="Color" value={title.color} onChange={(color) => onUpdate('questionTitle', { color })} />
+            <TextSetting id="question-title-font-family" label="Font Family" value={title.fontFamily} onChange={(fontFamily) => onUpdate('questionTitle', { fontFamily })} />
+            <NumberSetting id="question-title-font-size" label="Font Size (px)" value={title.fontSize} min={1} onChange={(fontSize) => onUpdate('questionTitle', { fontSize })} />
+            <SelectSetting id="question-title-font-weight" label="Font Weight" value={title.fontWeight} options={fontWeights} onChange={(fontWeight) => onUpdate('questionTitle', { fontWeight })} />
+            <SelectSetting id="question-title-alignment" label="Alignment" value={title.alignment} options={alignments} onChange={(value) => onUpdate('questionTitle', { alignment: value as TypographySettings['alignment'] })} />
+          </div>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            <ToggleSetting id="question-title-bold" label="Bold" checked={title.bold} onChange={(bold) => onUpdate('questionTitle', { bold })} />
+            <ToggleSetting id="question-title-italic" label="Italic" checked={title.italic} onChange={(italic) => onUpdate('questionTitle', { italic })} />
+            <ToggleSetting id="question-title-underline" label="Underline" checked={title.underline} onChange={(underline) => onUpdate('questionTitle', { underline })} />
+          </div>
+          <div className="mt-4">
+            <p className="mb-2 text-xs font-medium text-slate-600">Margins (px)</p>
+            <MarginSettings idPrefix="question-title-margin" value={title.margins} onChange={onTitleMarginsChange} />
+          </div>
+        </StylingCard>
+
+        <StylingCard title="Subtitle Styling">
+          <div className="grid grid-cols-2 gap-3">
+            <ColorSetting id="subtitle-color" label="Color" value={subtitle.color} onChange={(color) => onUpdate('subtitle', { color })} />
+            <TextSetting id="subtitle-font-family" label="Font Family" value={subtitle.fontFamily} onChange={(fontFamily) => onUpdate('subtitle', { fontFamily })} />
+            <NumberSetting id="subtitle-font-size" label="Font Size (px)" value={subtitle.fontSize} min={1} onChange={(fontSize) => onUpdate('subtitle', { fontSize })} />
+            <SelectSetting id="subtitle-font-weight" label="Font Weight" value={subtitle.fontWeight} options={fontWeights} onChange={(fontWeight) => onUpdate('subtitle', { fontWeight })} />
+            <SelectSetting id="subtitle-font-style" label="Font Style" value={subtitle.fontStyle} options={textStyles} onChange={(value) => onUpdate('subtitle', { fontStyle: value as StylingSettings['subtitle']['fontStyle'] })} />
+            <SelectSetting id="subtitle-alignment" label="Alignment" value={subtitle.alignment} options={alignments} onChange={(value) => onUpdate('subtitle', { alignment: value as TypographySettings['alignment'] })} />
+          </div>
+          <div className="mt-4">
+            <p className="mb-2 text-xs font-medium text-slate-600">Margins (px)</p>
+            <MarginSettings idPrefix="subtitle-margin" value={subtitle.margins} onChange={onSubtitleMarginsChange} />
+          </div>
+        </StylingCard>
+
+        <StylingCard title="Option List Style">
+          <div className="grid grid-cols-2 gap-3">
+            <SelectSetting id="option-list-layout" label="Option Layout" value={optionList.layout} options={['Radio Style', 'Checkbox Style', 'Filled Option', 'Alternative Layout']} onChange={(layout) => onUpdate('optionList', { layout })} />
+            <NumberSetting id="option-list-height" label="Option Height (px)" value={optionList.optionHeight} min={0} onChange={(optionHeight) => onUpdate('optionList', { optionHeight })} />
+            <NumberSetting id="option-list-bullet-spacing" label="Bullet Spacing (px)" value={optionList.bulletSpacing} min={0} onChange={(bulletSpacing) => onUpdate('optionList', { bulletSpacing })} />
+            <NumberSetting id="option-list-option-spacing" label="Option Spacing (px)" value={optionList.optionSpacing} min={0} onChange={(optionSpacing) => onUpdate('optionList', { optionSpacing })} />
+          </div>
+          <div className="mt-4">
+            <p className="mb-2 text-xs font-medium text-slate-600">Corner Radius (px)</p>
+            <CornerRadiusSettings idPrefix="option-list-radius" value={optionList.cornerRadius} onChange={onOptionRadiusChange} />
+          </div>
+        </StylingCard>
+
+        <OptionStyleCard title="Selected Option Styling" section="selectedOption" settings={settings.selectedOption} onUpdate={onUpdate} />
+        <OptionStyleCard title="Unselected Option Styling" section="unselectedOption" settings={settings.unselectedOption} onUpdate={onUpdate} />
+      </div>
+    </div>
+  )
+}
+
+function OptionStyleCard({
+  title,
+  section,
+  settings,
+  onUpdate,
+}: {
+  title: string
+  section: 'selectedOption' | 'unselectedOption'
+  settings: OptionStyleSettings
+  onUpdate: <K extends keyof StylingSettings>(section: K, updates: Partial<StylingSettings[K]>) => void
+}) {
+  const prefix = section === 'selectedOption' ? 'selected-option' : 'unselected-option'
+
+  return (
+    <StylingCard title={title}>
+      <div className="grid grid-cols-2 gap-3">
+        <ColorSetting id={`${prefix}-border-color`} label="Border Color" value={settings.borderColor} onChange={(borderColor) => onUpdate(section, { borderColor })} />
+        <ColorSetting id={`${prefix}-text-color`} label="Text Color" value={settings.textColor} onChange={(textColor) => onUpdate(section, { textColor })} />
+        <ColorSetting id={`${prefix}-background-color`} label="Background Color" value={settings.backgroundColor} onChange={(backgroundColor) => onUpdate(section, { backgroundColor })} />
+        <NumberSetting id={`${prefix}-border-width`} label="Border Width (px)" value={settings.borderWidth} min={0} onChange={(borderWidth) => onUpdate(section, { borderWidth })} />
+        <NumberSetting id={`${prefix}-font-size`} label="Font Size (px)" value={settings.fontSize} min={1} onChange={(fontSize) => onUpdate(section, { fontSize })} />
+        <SelectSetting id={`${prefix}-font-weight`} label="Font Weight" value={settings.fontWeight} options={fontWeights} onChange={(fontWeight) => onUpdate(section, { fontWeight })} />
+        <SelectSetting id={`${prefix}-font-style`} label="Font Style" value={settings.fontStyle} options={textStyles} onChange={(value) => onUpdate(section, { fontStyle: value as OptionStyleSettings['fontStyle'] })} />
+        <SelectSetting id={`${prefix}-alignment`} label="Alignment" value={settings.alignment} options={alignments} onChange={(value) => onUpdate(section, { alignment: value as OptionStyleSettings['alignment'] })} />
+      </div>
+    </StylingCard>
   )
 }
 
@@ -413,6 +792,12 @@ function EditorWorkspace({
   onThankYouSettingsChange,
   onThankYouMediaFileChange,
   onThankYouMediaError,
+  stylingSettings,
+  onStylingUpdate,
+  onAppearanceRadiusChange,
+  onTitleMarginsChange,
+  onSubtitleMarginsChange,
+  onOptionRadiusChange,
 }: {
   activeTab: EditorTab
   onTabChange: (tab: EditorTab) => void
@@ -434,6 +819,12 @@ function EditorWorkspace({
   onThankYouSettingsChange: (updates: Partial<ThankYouPageSettings>) => void
   onThankYouMediaFileChange: (file: File) => boolean
   onThankYouMediaError: (error: string | null) => void
+  stylingSettings: StylingSettings
+  onStylingUpdate: <K extends keyof StylingSettings>(section: K, updates: Partial<StylingSettings[K]>) => void
+  onAppearanceRadiusChange: (updates: Partial<CornerRadius>) => void
+  onTitleMarginsChange: (updates: Partial<Margins>) => void
+  onSubtitleMarginsChange: (updates: Partial<Margins>) => void
+  onOptionRadiusChange: (updates: Partial<CornerRadius>) => void
 }) {
   const isContentTab = activeTab === 'content'
   const pageCount = questions.length
@@ -506,11 +897,14 @@ function EditorWorkspace({
             />
           </div>
         ) : (
-          <div>
-            <h2 className="text-lg font-semibold text-slate-900">Survey styling</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-500">Style controls will be available here.</p>
-            <div className="mt-6 min-h-44 rounded-lg border border-dashed border-slate-300 bg-slate-50" />
-          </div>
+          <StylingWorkspace
+            settings={stylingSettings}
+            onUpdate={onStylingUpdate}
+            onAppearanceRadiusChange={onAppearanceRadiusChange}
+            onTitleMarginsChange={onTitleMarginsChange}
+            onSubtitleMarginsChange={onSubtitleMarginsChange}
+            onOptionRadiusChange={onOptionRadiusChange}
+          />
         )}
       </div>
     </section>
@@ -562,6 +956,7 @@ function App() {
     redirectUrl: '',
   })
   const [thankYouMediaError, setThankYouMediaError] = useState<string | null>(null)
+  const [stylingSettings, setStylingSettings] = useState<StylingSettings>(initialStylingSettings)
 
   function handlePageCountChange(count: number) {
     if (count < questions.length) {
@@ -689,6 +1084,56 @@ function App() {
     return false
   }
 
+  function updateStylingSection<K extends keyof StylingSettings>(
+    section: K,
+    updates: Partial<StylingSettings[K]>,
+  ) {
+    setStylingSettings((current) => ({
+      ...current,
+      [section]: { ...current[section], ...updates },
+    }))
+  }
+
+  function updateAppearanceRadius(updates: Partial<CornerRadius>) {
+    setStylingSettings((current) => ({
+      ...current,
+      appearance: {
+        ...current.appearance,
+        cornerRadius: { ...current.appearance.cornerRadius, ...updates },
+      },
+    }))
+  }
+
+  function updateTitleMargins(updates: Partial<Margins>) {
+    setStylingSettings((current) => ({
+      ...current,
+      questionTitle: {
+        ...current.questionTitle,
+        margins: { ...current.questionTitle.margins, ...updates },
+      },
+    }))
+  }
+
+  function updateSubtitleMargins(updates: Partial<Margins>) {
+    setStylingSettings((current) => ({
+      ...current,
+      subtitle: {
+        ...current.subtitle,
+        margins: { ...current.subtitle.margins, ...updates },
+      },
+    }))
+  }
+
+  function updateOptionRadius(updates: Partial<CornerRadius>) {
+    setStylingSettings((current) => ({
+      ...current,
+      optionList: {
+        ...current.optionList,
+        cornerRadius: { ...current.optionList.cornerRadius, ...updates },
+      },
+    }))
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
@@ -720,6 +1165,12 @@ function App() {
           onThankYouSettingsChange={(updates) => setThankYouSettings((current) => ({ ...current, ...updates }))}
           onThankYouMediaFileChange={handleThankYouMediaFileChange}
           onThankYouMediaError={setThankYouMediaError}
+          stylingSettings={stylingSettings}
+          onStylingUpdate={updateStylingSection}
+          onAppearanceRadiusChange={updateAppearanceRadius}
+          onTitleMarginsChange={updateTitleMargins}
+          onSubtitleMarginsChange={updateSubtitleMargins}
+          onOptionRadiusChange={updateOptionRadius}
         />
         <MobilePreview />
       </main>
