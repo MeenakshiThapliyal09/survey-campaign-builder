@@ -6,6 +6,15 @@ type QuestionCondition = {
   selectedOptionId: number | null
   redirectQuestionId: number | null
 }
+type ThankYouPageSettings = {
+  enabled: boolean
+  mediaFile: File | null
+  title: string
+  description: string
+  buttonText: string
+  redirectType: 'none' | 'url'
+  redirectUrl: string
+}
 type QuestionData = {
   id: number
   title: string
@@ -13,6 +22,7 @@ type QuestionData = {
   options: QuestionOption[]
   additionalComments: boolean
   condition: QuestionCondition | null
+  submitButtonText: string
 }
 
 function EditorTabs({ activeTab, onTabChange }: {
@@ -52,6 +62,137 @@ function EditorTabs({ activeTab, onTabChange }: {
   )
 }
 
+function ThankYouPageSection({
+  settings,
+  mediaError,
+  onChange,
+  onMediaFileChange,
+  onMediaError,
+}: {
+  settings: ThankYouPageSettings
+  mediaError: string | null
+  onChange: (updates: Partial<ThankYouPageSettings>) => void
+  onMediaFileChange: (file: File) => boolean
+  onMediaError: (error: string | null) => void
+}) {
+  return (
+    <section className="space-y-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="text-lg font-semibold text-slate-900">Thank You Page</h2>
+          <p className="mt-1 text-sm text-slate-500">Configure an optional page shown after the survey.</p>
+        </div>
+        <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+          <input
+            type="checkbox"
+            checked={settings.enabled}
+            onChange={(event) => onChange({ enabled: event.currentTarget.checked })}
+            className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+          />
+          <span>{settings.enabled ? 'Enabled' : 'Disabled'}</span>
+        </label>
+      </div>
+      {settings.enabled && (
+        <div className="space-y-5 border-t border-slate-200 pt-5">
+          <div>
+            <label htmlFor="thank-you-media" className="mb-2 block text-sm font-medium text-slate-700">
+              Upload Media
+            </label>
+            <input
+              id="thank-you-media"
+              type="file"
+              accept="image/png,image/jpeg,image/gif,.png,.jpg,.jpeg,.gif,.json,.lottie"
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0]
+                if (file && !onMediaFileChange(file)) {
+                  event.currentTarget.value = ''
+                }
+              }}
+              onClick={() => onMediaError(null)}
+              className="block w-full text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-slate-100 file:px-4 file:py-2 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-200"
+            />
+            <p className="mt-1 text-xs text-slate-500">Supported formats: PNG, JPG, JPEG, GIF and Lottie (.json, .lottie).</p>
+            {settings.mediaFile && (
+              <p className="mt-2 text-sm text-slate-700">Selected file: {settings.mediaFile.name}</p>
+            )}
+            {mediaError && <p className="mt-2 text-sm text-red-600" role="alert">{mediaError}</p>}
+          </div>
+          <div>
+            <label htmlFor="thank-you-title" className="mb-2 block text-sm font-medium text-slate-700">
+              Thank You Title
+            </label>
+            <input
+              id="thank-you-title"
+              type="text"
+              value={settings.title}
+              onChange={(event) => onChange({ title: event.currentTarget.value })}
+              placeholder="Enter a title"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+          <div>
+            <label htmlFor="thank-you-description" className="mb-2 block text-sm font-medium text-slate-700">
+              Thank You Description
+            </label>
+            <textarea
+              id="thank-you-description"
+              value={settings.description}
+              onChange={(event) => onChange({ description: event.currentTarget.value })}
+              placeholder="Enter a description"
+              rows={3}
+              className="w-full resize-y rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+          <div>
+            <label htmlFor="thank-you-button-text" className="mb-2 block text-sm font-medium text-slate-700">
+              Button Text
+            </label>
+            <input
+              id="thank-you-button-text"
+              type="text"
+              value={settings.buttonText}
+              onChange={(event) => onChange({ buttonText: event.currentTarget.value })}
+              placeholder="Continue"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="thank-you-redirect-type" className="mb-2 block text-sm font-medium text-slate-700">
+                Redirect
+              </label>
+              <select
+                id="thank-you-redirect-type"
+                value={settings.redirectType}
+                onChange={(event) => onChange({ redirectType: event.currentTarget.value as 'none' | 'url' })}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              >
+                <option value="none">None</option>
+                <option value="url">URL</option>
+              </select>
+            </div>
+            {settings.redirectType === 'url' && (
+              <div>
+                <label htmlFor="thank-you-redirect-url" className="mb-2 block text-sm font-medium text-slate-700">
+                  Redirect URL
+                </label>
+                <input
+                  id="thank-you-redirect-url"
+                  type="url"
+                  value={settings.redirectUrl}
+                  onChange={(event) => onChange({ redirectUrl: event.currentTarget.value })}
+                  placeholder="https://example.com"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
 function QuestionSection({
   question,
   number,
@@ -66,6 +207,7 @@ function QuestionSection({
   onRemoveCondition,
   onConditionOptionChange,
   onConditionRedirectChange,
+  onSubmitButtonTextChange,
 }: {
   question: QuestionData
   number: number
@@ -80,6 +222,7 @@ function QuestionSection({
   onRemoveCondition: (questionId: number) => void
   onConditionOptionChange: (questionId: number, optionId: number | null) => void
   onConditionRedirectChange: (questionId: number, targetId: number | null) => void
+  onSubmitButtonTextChange: (questionId: number, text: string) => void
 }) {
   return (
     <section className="space-y-5 rounded-lg border border-slate-200 bg-white p-5">
@@ -145,6 +288,22 @@ function QuestionSection({
           Add Option
         </button>
       </fieldset>
+      <section className="space-y-3 border-t border-slate-200 pt-5">
+        <h4 className="text-sm font-semibold text-slate-800">Submit Button</h4>
+        <div>
+          <label htmlFor={`question-${question.id}-submit-text`} className="mb-2 block text-sm font-medium text-slate-700">
+            Button Text
+          </label>
+          <input
+            id={`question-${question.id}-submit-text`}
+            type="text"
+            value={question.submitButtonText}
+            onChange={(event) => onSubmitButtonTextChange(question.id, event.currentTarget.value)}
+            placeholder="Submit"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          />
+        </div>
+      </section>
       <section className="flex items-center justify-between gap-4 rounded-lg bg-slate-50 px-4 py-3">
         <div>
           <h4 className="text-sm font-medium text-slate-800">Additional Comments</h4>
@@ -248,6 +407,12 @@ function EditorWorkspace({
   onRemoveCondition,
   onConditionOptionChange,
   onConditionRedirectChange,
+  onSubmitButtonTextChange,
+  thankYouSettings,
+  thankYouMediaError,
+  onThankYouSettingsChange,
+  onThankYouMediaFileChange,
+  onThankYouMediaError,
 }: {
   activeTab: EditorTab
   onTabChange: (tab: EditorTab) => void
@@ -263,6 +428,12 @@ function EditorWorkspace({
   onRemoveCondition: (questionId: number) => void
   onConditionOptionChange: (questionId: number, optionId: number | null) => void
   onConditionRedirectChange: (questionId: number, targetId: number | null) => void
+  onSubmitButtonTextChange: (questionId: number, text: string) => void
+  thankYouSettings: ThankYouPageSettings
+  thankYouMediaError: string | null
+  onThankYouSettingsChange: (updates: Partial<ThankYouPageSettings>) => void
+  onThankYouMediaFileChange: (file: File) => boolean
+  onThankYouMediaError: (error: string | null) => void
 }) {
   const isContentTab = activeTab === 'content'
   const pageCount = questions.length
@@ -322,9 +493,17 @@ function EditorWorkspace({
                   onRemoveCondition={onRemoveCondition}
                   onConditionOptionChange={onConditionOptionChange}
                   onConditionRedirectChange={onConditionRedirectChange}
+                  onSubmitButtonTextChange={onSubmitButtonTextChange}
                 />
               ))}
             </div>
+            <ThankYouPageSection
+              settings={thankYouSettings}
+              mediaError={thankYouMediaError}
+              onChange={onThankYouSettingsChange}
+              onMediaFileChange={onThankYouMediaFileChange}
+              onMediaError={onThankYouMediaError}
+            />
           </div>
         ) : (
           <div>
@@ -371,7 +550,18 @@ function App() {
     options: [{ id: 1, value: '' }, { id: 2, value: '' }],
     additionalComments: false,
     condition: null,
+    submitButtonText: 'Submit',
   }])
+  const [thankYouSettings, setThankYouSettings] = useState<ThankYouPageSettings>({
+    enabled: false,
+    mediaFile: null,
+    title: '',
+    description: '',
+    buttonText: 'Continue',
+    redirectType: 'none',
+    redirectUrl: '',
+  })
+  const [thankYouMediaError, setThankYouMediaError] = useState<string | null>(null)
 
   function handlePageCountChange(count: number) {
     if (count < questions.length) {
@@ -401,6 +591,7 @@ function App() {
         description: '',
         additionalComments: false,
         condition: null,
+        submitButtonText: 'Submit',
         options: [
           { id: nextOptionId.current++, value: '' },
           { id: nextOptionId.current++, value: '' },
@@ -484,6 +675,20 @@ function App() {
     }
   }
 
+  function handleThankYouMediaFileChange(file: File) {
+    const extension = file.name.split('.').pop()?.toLowerCase()
+    const supportedExtensions = ['png', 'jpg', 'jpeg', 'gif', 'json', 'lottie']
+
+    if (extension && supportedExtensions.includes(extension)) {
+      setThankYouSettings((current) => ({ ...current, mediaFile: file }))
+      setThankYouMediaError(null)
+      return true
+    }
+
+    setThankYouMediaError('Unsupported file type. Choose a PNG, JPG, JPEG, GIF, or Lottie file.')
+    return false
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
@@ -509,6 +714,12 @@ function App() {
           onRemoveCondition={(questionId) => updateQuestion(questionId, { condition: null })}
           onConditionOptionChange={handleConditionOptionChange}
           onConditionRedirectChange={handleConditionRedirectChange}
+          onSubmitButtonTextChange={(questionId, text) => updateQuestion(questionId, { submitButtonText: text })}
+          thankYouSettings={thankYouSettings}
+          thankYouMediaError={thankYouMediaError}
+          onThankYouSettingsChange={(updates) => setThankYouSettings((current) => ({ ...current, ...updates }))}
+          onThankYouMediaFileChange={handleThankYouMediaFileChange}
+          onThankYouMediaError={setThankYouMediaError}
         />
         <MobilePreview />
       </main>
