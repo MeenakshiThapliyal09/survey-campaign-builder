@@ -39,9 +39,19 @@ function EditorTabs({ activeTab, onTabChange }: {
   )
 }
 
-function EditorWorkspace({ activeTab, onTabChange }: {
+function QuestionSection({ number }: { number: number }) {
+  return (
+    <section className="rounded-lg border border-slate-200 bg-white p-5">
+      <h3 className="text-sm font-semibold text-slate-800">Question {number}</h3>
+    </section>
+  )
+}
+
+function EditorWorkspace({ activeTab, onTabChange, pageCount, onPageCountChange }: {
   activeTab: EditorTab
   onTabChange: (tab: EditorTab) => void
+  pageCount: number
+  onPageCountChange: (count: number) => void
 }) {
   const isContentTab = activeTab === 'content'
 
@@ -54,15 +64,48 @@ function EditorWorkspace({ activeTab, onTabChange }: {
         aria-labelledby={`${activeTab}-tab`}
         className="py-7"
       >
-        <h2 className="text-lg font-semibold text-slate-900">
-          {isContentTab ? 'Survey content' : 'Survey styling'}
-        </h2>
-        <p className="mt-2 text-sm leading-6 text-slate-500">
-          {isContentTab
-            ? 'Content editing will be available here.'
-            : 'Style controls will be available here.'}
-        </p>
-        <div className="mt-6 min-h-44 rounded-lg border border-dashed border-slate-300 bg-slate-50" />
+        {isContentTab ? (
+          <div className="space-y-7">
+            <section className="space-y-4">
+              <div>
+                <h2 className="text-lg font-semibold text-slate-900">Introduction Page</h2>
+                <p className="mt-1 text-sm leading-6 text-slate-500">
+                  Set how many survey pages to include. Each page will contain one question.
+                </p>
+              </div>
+              <div className="max-w-xs">
+                <label htmlFor="page-count" className="mb-2 block text-sm font-medium text-slate-700">
+                  Number of Survey Pages
+                </label>
+                <input
+                  id="page-count"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={pageCount}
+                  onChange={(event) => {
+                    const nextCount = event.currentTarget.valueAsNumber
+                    if (Number.isInteger(nextCount) && nextCount >= 1) {
+                      onPageCountChange(nextCount)
+                    }
+                  }}
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                />
+              </div>
+            </section>
+            <div className="space-y-3">
+              {Array.from({ length: pageCount }, (_, index) => (
+                <QuestionSection key={index + 1} number={index + 1} />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900">Survey styling</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-500">Style controls will be available here.</p>
+            <div className="mt-6 min-h-44 rounded-lg border border-dashed border-slate-300 bg-slate-50" />
+          </div>
+        )}
       </div>
     </section>
   )
@@ -92,6 +135,7 @@ function MobilePreview() {
 
 function App() {
   const [activeTab, setActiveTab] = useState<EditorTab>('content')
+  const [pageCount, setPageCount] = useState(1)
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -103,7 +147,12 @@ function App() {
         </div>
       </header>
       <main className="mx-auto grid w-full max-w-7xl grid-cols-1 items-start gap-6 px-4 py-6 sm:px-8 sm:py-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8">
-        <EditorWorkspace activeTab={activeTab} onTabChange={setActiveTab} />
+        <EditorWorkspace
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          pageCount={pageCount}
+          onPageCountChange={setPageCount}
+        />
         <MobilePreview />
       </main>
     </div>
