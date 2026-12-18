@@ -1,1 +1,29 @@
 @import "tailwindcss";
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+  }
+
+  input:not([type="checkbox"]):not([type="color"]):not([type="file"]),
+  textarea,
+  select {
+    @apply border-slate-300 bg-white text-slate-800 placeholder:text-slate-400 transition-colors;
+  }
+
+  input:not([type="checkbox"]):not([type="color"]):not([type="file"]):hover,
+  textarea:hover,
+  select:hover {
+    @apply border-slate-400;
+  }
+
+  input:not([type="checkbox"]):not([type="color"]):not([type="file"]):focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    @apply border-blue-500 ring-2 ring-blue-100;
+  }
+
+  button {
+    @apply transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2;
+  }
+}

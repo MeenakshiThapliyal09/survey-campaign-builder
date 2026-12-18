@@ -327,8 +327,8 @@ function ToggleSetting({ id, label, checked, onChange }: {
 
 function StylingCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="min-w-0 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-      <h3 className="mb-4 text-sm font-semibold text-slate-900">{title}</h3>
+    <section className="min-w-0 rounded-xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)] sm:p-5">
+      <h3 className="mb-4 border-b border-slate-100 pb-3 text-sm font-semibold tracking-wide text-slate-800">{title}</h3>
       {children}
     </section>
   )
@@ -681,7 +681,7 @@ function ThankYouPageSection({
   onMediaError: (error: string | null) => void
 }) {
   return (
-    <section className="space-y-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+    <section className="space-y-5 rounded-xl border border-slate-200/90 bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)] sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-semibold text-slate-900">Thank You Page</h2>
@@ -830,8 +830,8 @@ function QuestionSection({
   onSubmitButtonTextChange: (questionId: number, text: string) => void
 }) {
   return (
-    <section className="space-y-5 rounded-lg border border-slate-200 bg-white p-5">
-      <h3 className="text-sm font-semibold text-slate-800">Question {number}</h3>
+    <section className="space-y-5 rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] sm:p-6">
+      <h3 className="border-b border-slate-100 pb-3 text-sm font-semibold tracking-wide text-slate-800">Question {number}</h3>
       <div>
         <label htmlFor={`question-${question.id}-title`} className="mb-2 block text-sm font-medium text-slate-700">
           Question Title
@@ -1056,7 +1056,7 @@ function EditorWorkspace({
   const pageCount = questions.length
 
   return (
-    <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+    <section className="min-w-0 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_2px_8px_rgba(15,23,42,0.05)] sm:p-7">
       <EditorTabs activeTab={activeTab} onTabChange={onTabChange} />
       <div
         id="editor-panel"
@@ -1463,12 +1463,12 @@ function MobilePreview({ questions, thankYouSettings, stylingSettings }: {
   }
 
   return (
-    <aside className="flex min-w-0 flex-col items-center rounded-xl border border-slate-200 bg-white px-5 py-6 shadow-sm lg:sticky lg:top-6">
+    <aside className="flex min-w-0 flex-col items-center rounded-2xl border border-slate-200 bg-slate-100/70 px-5 py-6 shadow-[0_2px_8px_rgba(15,23,42,0.05)] lg:sticky lg:top-6">
       <div className="w-full text-left">
         <h2 className="text-sm font-semibold text-slate-900">Mobile preview</h2>
         <p className="mt-1 text-xs text-slate-500">Preview updates as you edit</p>
       </div>
-      <div className="mt-6 flex h-[28rem] w-56 max-w-full flex-col overflow-hidden rounded-[2rem] border-[6px] border-slate-800 bg-white shadow-inner">
+      <div className="mt-6 flex h-[30rem] w-60 max-w-full flex-col overflow-hidden rounded-[2rem] border-[6px] border-slate-800 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.16)] sm:w-64">
         <div className="flex h-7 shrink-0 items-center justify-center bg-slate-800">
           <div className="h-1.5 w-14 rounded-full bg-slate-600" />
         </div>
@@ -1693,14 +1693,14 @@ function App() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-7xl items-center px-5 sm:px-8">
-          <h1 className="text-lg font-semibold tracking-tight">
+      <header className="border-b border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="mx-auto flex h-[4.25rem] max-w-screen-2xl items-center px-4 sm:px-8">
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
             Survey Campaign Builder
           </h1>
         </div>
       </header>
-      <main className="mx-auto grid w-full max-w-7xl grid-cols-1 items-start gap-6 px-4 py-6 sm:px-8 sm:py-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8">
+      <main className="mx-auto grid w-full max-w-screen-2xl grid-cols-1 items-start gap-5 px-4 py-5 sm:gap-6 sm:px-8 sm:py-8 xl:grid-cols-[minmax(0,1fr)_23rem] xl:gap-8">
         <EditorWorkspace
           activeTab={activeTab}
           onTabChange={setActiveTab}
