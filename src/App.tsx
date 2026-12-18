@@ -115,16 +115,16 @@ const initialStylingSettings: StylingSettings = {
     backgroundColor: '#ffffff',
     cornerRadius: { topLeft: 8, topRight: 8, bottomLeft: 8, bottomRight: 8 },
     displayDelay: 0,
-    backdropColor: '#000000',
+    backdropColor: '#f1ebdd',
     backdropOpacity: 50,
   },
   questionTitle: {
-    color: '#0f172a', fontFamily: 'Arial', fontSize: 18, fontWeight: '600',
+    color: '#29332d', fontFamily: 'Arial', fontSize: 20, fontWeight: '600',
     bold: false, italic: false, underline: false, alignment: 'Left',
     margins: { top: 0, bottom: 8, left: 0, right: 0 },
   },
   subtitle: {
-    color: '#64748b', fontFamily: 'Arial', fontSize: 14, fontWeight: '400',
+    color: '#536257', fontFamily: 'Arial', fontSize: 15, fontWeight: '400',
     fontStyle: 'Normal', alignment: 'Left',
     margins: { top: 0, bottom: 12, left: 0, right: 0 },
   },
@@ -133,40 +133,40 @@ const initialStylingSettings: StylingSettings = {
     cornerRadius: { topLeft: 8, topRight: 8, bottomLeft: 8, bottomRight: 8 },
   },
   selectedOption: {
-    borderColor: '#2563eb', textColor: '#1e3a8a', backgroundColor: '#eff6ff',
-    borderWidth: 1, fontSize: 14, fontWeight: '500', fontStyle: 'Normal', alignment: 'Left',
+    borderColor: '#315c45', textColor: '#29332d', backgroundColor: '#e4ede4',
+    borderWidth: 1, fontSize: 15, fontWeight: '500', fontStyle: 'Normal', alignment: 'Left',
   },
   unselectedOption: {
-    borderColor: '#cbd5e1', textColor: '#334155', backgroundColor: '#ffffff',
-    borderWidth: 1, fontSize: 14, fontWeight: '400', fontStyle: 'Normal', alignment: 'Left',
+    borderColor: '#dce4da', textColor: '#29332d', backgroundColor: '#ffffff',
+    borderWidth: 1, fontSize: 15, fontWeight: '400', fontStyle: 'Normal', alignment: 'Left',
   },
   additionalComments: {
-    borderColor: '#cbd5e1', textColor: '#334155', backgroundColor: '#ffffff',
-    borderWidth: 1, fontSize: 14, fontWeight: '400', fontStyle: 'Normal', alignment: 'Left',
+    borderColor: '#dce4da', textColor: '#29332d', backgroundColor: '#ffffff',
+    borderWidth: 1, fontSize: 15, fontWeight: '400', fontStyle: 'Normal', alignment: 'Left',
   },
   ctaButton: {
-    fullWidth: false, borderColor: '#cbd5e1', textColor: '#ffffff', backgroundColor: '#2563eb',
-    fontFamily: 'Arial', fontSize: 14, fontStyle: 'Normal', height: 44, width: 160,
+    fullWidth: false, borderColor: '#315c45', textColor: '#ffffff', backgroundColor: '#315c45',
+    fontFamily: 'Arial', fontSize: 15, fontStyle: 'Normal', height: 46, width: 180,
     borderWidth: 1, cornerRadius: { topLeft: 8, topRight: 8, bottomLeft: 8, bottomRight: 8 },
     alignment: 'Center', margins: { top: 8, bottom: 0, left: 0, right: 0 },
   },
   crossButton: {
     enabled: true, style: crossButtonStyles[0], customIcon: null,
-    crossColor: '#334155', fillColor: '#ffffff', strokeColor: '#cbd5e1', size: 24,
+    crossColor: '#29332d', fillColor: '#ffffff', strokeColor: '#dce4da', size: 24,
     margins: { top: 0, bottom: 0, left: 0, right: 0 },
   },
   thankYouTitle: {
-    color: '#0f172a', fontFamily: 'Arial', fontSize: 24, fontStyle: 'Normal',
+    color: '#29332d', fontFamily: 'Arial', fontSize: 24, fontStyle: 'Normal',
     alignment: 'Center', margins: { top: 0, bottom: 8, left: 0, right: 0 },
   },
   thankYouSubtitle: {
-    color: '#64748b', fontFamily: 'Arial', fontSize: 14, fontStyle: 'Normal',
+    color: '#536257', fontFamily: 'Arial', fontSize: 14, fontStyle: 'Normal',
     alignment: 'Center', margins: { top: 0, bottom: 16, left: 0, right: 0 },
   },
   image: { width: 240, height: 160, margins: { top: 0, bottom: 16, left: 0, right: 0 } },
   thankYouButton: {
-    fullWidth: false, borderColor: '#cbd5e1', textColor: '#ffffff', backgroundColor: '#2563eb',
-    fontFamily: 'Arial', fontSize: 14, fontStyle: 'Normal', height: 44, width: 160,
+    fullWidth: false, borderColor: '#315c45', textColor: '#ffffff', backgroundColor: '#315c45',
+    fontFamily: 'Arial', fontSize: 15, fontStyle: 'Normal', height: 46, width: 180,
     borderWidth: 1, cornerRadius: { topLeft: 8, topRight: 8, bottomLeft: 8, bottomRight: 8 },
     alignment: 'Center', margins: { top: 8, bottom: 0, left: 0, right: 0 },
   },
@@ -312,22 +312,26 @@ function ToggleSetting({ id, label, checked, onChange }: {
   onChange: (checked: boolean) => void
 }) {
   return (
-    <label htmlFor={id} className="flex h-full min-h-14 items-center gap-2 rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-700">
-      <input
-        id={id}
-        type="checkbox"
-        checked={checked}
-        onChange={(event) => onChange(event.currentTarget.checked)}
-        className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-      />
-      {label}
+    <label htmlFor={id} className="flex h-full min-h-14 cursor-pointer items-center justify-between gap-3 rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
+      <span>{label}</span>
+      <span className="relative inline-flex shrink-0 items-center">
+        <input
+          id={id}
+          type="checkbox"
+          checked={checked}
+          onChange={(event) => onChange(event.currentTarget.checked)}
+          className="peer sr-only"
+        />
+        <span aria-hidden="true" className="h-6 w-11 rounded-full bg-slate-300 transition-colors peer-checked:bg-[#315c45] peer-focus-visible:ring-2 peer-focus-visible:ring-[#315c45] peer-focus-visible:ring-offset-2" />
+        <span aria-hidden="true" className="pointer-events-none absolute left-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-5" />
+      </span>
     </label>
   )
 }
 
 function StylingCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="min-w-0 rounded-xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)] sm:p-5">
+    <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
       <h3 className="mb-4 border-b border-slate-100 pb-3 text-sm font-semibold tracking-wide text-slate-800">{title}</h3>
       {children}
     </section>
@@ -830,7 +834,7 @@ function QuestionSection({
   onSubmitButtonTextChange: (questionId: number, text: string) => void
 }) {
   return (
-    <section className="space-y-5 rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] sm:p-6">
+    <section className="space-y-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
       <h3 className="border-b border-slate-100 pb-3 text-sm font-semibold tracking-wide text-slate-800">Question {number}</h3>
       <div>
         <label htmlFor={`question-${question.id}-title`} className="mb-2 block text-sm font-medium text-slate-700">
@@ -879,7 +883,7 @@ function QuestionSection({
               type="button"
               onClick={() => onDeleteOption(question.id, option.id)}
               disabled={question.options.length <= 2}
-              className="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="shrink-0 rounded-lg border border-[#b87958]/40 bg-[#b87958]/5 px-3 py-2 text-sm font-medium text-[#9b6043] hover:bg-[#b87958]/10 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Delete
             </button>
@@ -888,7 +892,7 @@ function QuestionSection({
         <button
           type="button"
           onClick={() => onAddOption(question.id)}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          className="rounded-lg border border-[#315c45]/20 bg-[#e4ede4] px-3.5 py-2.5 text-sm font-semibold text-[#315c45] hover:bg-[#d7e5d8]"
         >
           Add Option
         </button>
@@ -909,7 +913,7 @@ function QuestionSection({
           />
         </div>
       </section>
-      <section className="flex items-center justify-between gap-4 rounded-lg bg-slate-50 px-4 py-3">
+      <section className="flex items-center justify-between gap-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
         <div>
           <h4 className="text-sm font-medium text-slate-800">Additional Comments</h4>
           <p className="mt-0.5 text-xs text-slate-500">Allow respondents to leave a comment.</p>
@@ -919,7 +923,7 @@ function QuestionSection({
             type="checkbox"
             checked={question.additionalComments}
             onChange={(event) => onAdditionalCommentsChange(question.id, event.currentTarget.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+            className="h-5 w-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
           />
           <span>{question.additionalComments ? 'Enabled' : 'Disabled'}</span>
         </label>
@@ -949,7 +953,7 @@ function QuestionSection({
           )}
         </div>
         {question.condition && (
-          <div className="grid gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2">
+          <div className="grid gap-4 rounded-lg border border-[#315c45]/20 bg-[#e4ede4]/60 p-4 sm:grid-cols-2">
             <div>
               <label htmlFor={`question-${question.id}-condition-option`} className="mb-2 block text-xs font-medium text-slate-600">
                 Selected Option
@@ -1056,13 +1060,14 @@ function EditorWorkspace({
   const pageCount = questions.length
 
   return (
-    <section className="min-w-0 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_2px_8px_rgba(15,23,42,0.05)] sm:p-7">
+    <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 xl:flex xl:h-full xl:min-h-0 xl:flex-col">
       <EditorTabs activeTab={activeTab} onTabChange={onTabChange} />
       <div
         id="editor-panel"
         role="tabpanel"
         aria-labelledby={`${activeTab}-tab`}
-        className="py-7"
+        tabIndex={0}
+        className="py-7 xl:min-h-0 xl:flex-1 xl:overflow-y-auto panel-scroll"
       >
         {isContentTab ? (
           <div className="space-y-7">
@@ -1466,12 +1471,12 @@ function MobilePreview({ questions, thankYouSettings, stylingSettings }: {
   }
 
   return (
-    <aside className="flex min-w-0 flex-col items-center rounded-2xl border border-slate-200 bg-slate-100/70 px-5 py-6 shadow-[0_2px_8px_rgba(15,23,42,0.05)] lg:sticky lg:top-6">
+    <aside aria-label="Mobile preview panel" tabIndex={0} className="flex min-w-0 flex-col items-center rounded-2xl border border-slate-200 bg-slate-100/70 px-4 py-6 shadow-sm sm:px-6 xl:h-full xl:min-h-0 xl:overflow-y-auto panel-scroll">
       <div className="w-full text-left">
         <h2 className="text-sm font-semibold text-slate-900">Mobile preview</h2>
         <p className="mt-1 text-xs text-slate-500">Preview updates as you edit</p>
       </div>
-      <div className="mt-6 flex h-[30rem] w-60 max-w-full flex-col overflow-hidden rounded-[2rem] border-[6px] border-slate-800 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.16)] sm:w-64">
+      <div className="mt-6 flex h-[min(42rem,75vh)] min-h-[38rem] w-[min(21rem,100%)] max-w-full flex-col overflow-hidden rounded-[2.25rem] border-[7px] border-slate-800 bg-white shadow-[0_8px_24px_rgba(41,51,45,0.16)]">
         <div className="flex h-7 shrink-0 items-center justify-center bg-slate-800">
           <div className="h-1.5 w-14 rounded-full bg-slate-600" />
         </div>
@@ -1696,14 +1701,14 @@ function App() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-        <div className="mx-auto flex h-[4.25rem] max-w-screen-2xl items-center px-4 sm:px-8">
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="mx-auto flex h-[4.5rem] max-w-[1800px] items-center px-4 sm:px-6 lg:px-8">
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
             Survey Campaign Builder
           </h1>
         </div>
       </header>
-      <main className="mx-auto grid w-full max-w-screen-2xl grid-cols-1 items-start gap-5 px-4 py-5 sm:gap-6 sm:px-8 sm:py-8 xl:grid-cols-[minmax(0,1fr)_23rem] xl:gap-8">
+      <main className="mx-auto grid w-full max-w-[1800px] grid-cols-1 items-start gap-5 px-4 py-5 sm:gap-6 sm:px-6 sm:py-8 lg:px-8 xl:h-[calc(100dvh-4.5rem)] xl:grid-cols-[minmax(0,1.85fr)_minmax(22rem,1fr)] xl:grid-rows-[minmax(0,1fr)] xl:items-stretch xl:gap-7 xl:overflow-hidden 2xl:gap-9">
         <EditorWorkspace
           activeTab={activeTab}
           onTabChange={setActiveTab}

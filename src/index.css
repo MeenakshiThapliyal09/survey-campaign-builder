@@ -1,14 +1,35 @@
 @import "tailwindcss";
 
+@theme {
+  --color-slate-50: #f7f6f0;
+  --color-slate-100: #f1ebdd;
+  --color-slate-200: #dce4da;
+  --color-slate-300: #c8d3c8;
+  --color-slate-400: #9aa99d;
+  --color-slate-500: #69786d;
+  --color-slate-600: #536257;
+  --color-slate-700: #3e4b42;
+  --color-slate-800: #29332d;
+  --color-slate-900: #29332d;
+  --color-blue-50: #e4ede4;
+  --color-blue-100: #e4ede4;
+  --color-blue-500: #315c45;
+  --color-blue-600: #315c45;
+  --color-blue-700: #254a36;
+  --color-red-600: #b87958;
+}
+
 @layer base {
   body {
     @apply bg-slate-50 text-slate-900 antialiased;
+    min-width: 320px;
   }
 
   input:not([type="checkbox"]):not([type="color"]):not([type="file"]),
   textarea,
   select {
     @apply border-slate-300 bg-white text-slate-800 placeholder:text-slate-400 transition-colors;
+    min-height: 2.75rem;
   }
 
   input:not([type="checkbox"]):not([type="color"]):not([type="file"]):hover,
@@ -25,5 +46,37 @@
 
   button {
     @apply transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2;
+  }
+
+  input[type="checkbox"] {
+    @apply accent-blue-600;
+  }
+}
+
+@layer utilities {
+  .panel-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #9aa99d transparent;
+    scrollbar-gutter: stable;
+  }
+
+  .panel-scroll::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .panel-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .panel-scroll::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background: #9aa99d;
+    background-clip: padding-box;
+  }
+
+  .panel-scroll::-webkit-scrollbar-thumb:hover {
+    background: #69786d;
+    background-clip: padding-box;
   }
 }
